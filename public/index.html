@@ -933,7 +933,7 @@
             </div>
             <div style="flex:1;">
               <input type="file" id="applyDirectorPhotoFile" accept="image/*" required style="font-size:0.82rem; width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:6px; background:#fff;">
-              <input type="hidden" name="director_photo" id="applyDirectorPhotoBase64" required>
+              <input type="hidden" name="director_photo" id="applyDirectorPhotoBase64">
               <div style="font-size:0.73rem; color:#475569; margin-top:4px;">Passport-size photo upload karein (JPG/PNG). Yeh photo affiliation certificate aur profile me automatically print hogi.</div>
             </div>
           </div>
@@ -1097,7 +1097,7 @@
                   <div class="verified-badge-float">✓</div>
                 </div>
                 <div class="card-name-title">${escapeHtml(c.name)} <span class="check">✓</span></div>
-                <div class="card-address-text">Address: ${escapeHtml(c.address || `${c.district}, ${c.state}`)}</div>
+                <div class="card-address-text">Address: ${escapeHtml(c.address || [c.district, c.state].filter(Boolean).join(', ') || 'Uttar Pradesh')}</div>
                 <div class="badge-verified-coord">Verified Coordinator</div>
                 <div class="badge-code-bottom">Coordinator Code: ${escapeHtml(c.coordinator_code || 'PESCOORD/001')}</div>
               </div>
@@ -1127,7 +1127,7 @@
                 </div>
                 <div class="centre-info-box">
                   <div class="centre-name-text">${escapeHtml(c.name)}</div>
-                  <div class="centre-address-text">Address: ${escapeHtml(c.address || `${c.district}, ${c.state}`)}</div>
+                  <div class="centre-address-text">Address: ${escapeHtml(c.address || [c.district, c.state].filter(Boolean).join(', ') || 'Uttar Pradesh')}</div>
                   <div class="badge-code-bottom">Centre Code: ${escapeHtml(c.centre_code)}</div>
                 </div>
               </div>
@@ -1152,7 +1152,7 @@
                 </div>
                 <div class="card-name-title">${escapeHtml(s.name)} <span class="check">✓</span></div>
                 <div class="student-course-text">Course: ${escapeHtml(s.course || 'Diploma in Computer Applications')}</div>
-                <div class="card-address-text">Address: ${escapeHtml(s.address || 'Varanasi, UP')}</div>
+                <div class="card-address-text">Address: ${escapeHtml(/^\d{8,}$/.test(String(s.address || '').trim()) ? 'Uttar Pradesh' : (s.address || 'Uttar Pradesh'))}</div>
                 <div class="student-rating-box">Roll No: <b>${escapeHtml(s.roll_no || '2026001')}</b> | Rated: ⭐⭐⭐⭐⭐ (${escapeHtml(s.rating || '5.0/5')})</div>
               </div>
             `).join('');
@@ -1282,6 +1282,13 @@
         if (settings.hindi_title) {
           const sp = document.querySelector('.brand-text-box span');
           if (sp) sp.textContent = settings.hindi_title;
+        }
+
+        // 2b. Sync Footer Phone href
+        const ph = settings.phone || settings.mobile;
+        if (ph) {
+          const fp = document.getElementById('siteFooterPhone');
+          if (fp) { fp.textContent = ph; fp.href = 'tel:' + String(ph).replace(/[^+\d]/g, ''); }
         }
 
         // 3. Notice Card
