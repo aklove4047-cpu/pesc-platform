@@ -86,6 +86,40 @@
     return { centreSeal, centreSign, centreLogo, coordSeal, coordSign, councilLogo, councilSeal, councilSign, chairmanSign, hoName, coordName, directorName };
   }
 
+  function renderHeaderLogoBox(isCouncilHeader, councilLogo, centreLogo, centreSeal) {
+    const src = isCouncilHeader
+      ? (councilLogo || SEALS.councilLogo)
+      : (centreLogo && !centreLogo.includes('logo_council.svg') ? centreLogo : (centreSeal || SEALS.centreSeal));
+    const fallback = isCouncilHeader ? SEALS.councilLogo : SEALS.centreSeal;
+    const alt = isCouncilHeader ? 'Council Logo' : 'Centre Logo';
+    return `<div style="width:85px; height:85px; border-radius:50%; border:2px solid #d4af37; padding:3px; background:#fff; flex-shrink:0; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+      <img src="${esc(src)}" alt="${alt}" onerror="this.onerror=null;this.src='${fallback}'" style="width:100%; height:100%; object-fit:contain;">
+    </div>`;
+  }
+
+  function renderStampsRowHtml({ councilSeal, councilSign, centreSeal, centreSign, coordSeal, coordSign, qrType, studentRegNo }) {
+    const verifyPath = qrType === 'marksheet' ? 'marksheet' : 'certificate';
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=70x70&data=https%3A%2F%2Fpescouncil.in%2Fverify%2F${verifyPath}%2F${encodeURIComponent(studentRegNo)}`;
+    const stampBox = (seal, sign, fallbackSeal, fallbackSign, label) => `
+      <div style="text-align:center; width:162px;">
+        <div style="height:62px; position:relative; display:flex; align-items:center; justify-content:center;">
+          <img src="${esc(seal)}" onerror="this.onerror=null;this.src='${fallbackSeal}'" style="width:60px; height:60px; position:absolute; opacity:0.85; object-fit:contain;">
+          <img src="${esc(sign)}" onerror="this.onerror=null;this.src='${fallbackSign}'" style="width:82px; max-height:46px; position:relative; z-index:2; object-fit:contain;">
+        </div>
+        <div style="border-top:1.5px solid #0f172a; padding-top:4px; font-size:0.72rem; font-weight:800; color:#0f172a;">${label}</div>
+      </div>`;
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:12px; padding:0 6px;">
+        ${stampBox(councilSeal, councilSign, SEALS.councilSeal, SEALS.councilSign, 'Signature &amp; Stamp<br>of Head Office')}
+        ${stampBox(centreSeal, centreSign, SEALS.centreSeal, SEALS.centreSign, 'Signature &amp; Stamp of<br>Center / Centre Head')}
+        ${stampBox(coordSeal, coordSign, SEALS.coordinatorSeal, SEALS.coordinatorSign, 'Signature &amp; Stamp<br>of Coordinator')}
+        <div style="text-align:center; width:100px;">
+          <img src="${qrUrl}" style="width:65px; height:65px; display:block; margin:0 auto; border:1px solid #08244c; padding:2px; background:#fff;">
+          <div style="font-size:0.56rem; font-weight:800; color:#08244c; margin-top:3px; line-height:1.2;">Verify ${qrType === 'marksheet' ? 'Marksheet' : 'Certificate'}<br>Scan QR Code</div>
+        </div>
+      </div>`;
+  }
+
   // Helper to ensure Hindi and English institute names are cleanly distinct (no duplicate English)
   function resolveCentreNames(c, data) {
     const rawEng = (data && data.centre_name) || (c && c.name) || 'PURVANCHAL EDUCATION CENTRE';
@@ -500,7 +534,19 @@
     let certMainTitle = 'CERTIFICATE';
     let certSubTitle = 'OF COMPLETION';
     let certHindiBadge = '(प्रमाण पत्र)';
-    if (scheme === 'single_semester' || scheme.includes('single')) {
+    if (scheme === '1_year' || scheme === 'year_1') {
+      certMainTitle = 'CERTIFICATE';
+      certSubTitle = '1ST YEAR COURSE COMPLETION';
+      certHindiBadge = '(प्रथम वर्ष प्रमाण पत्र)';
+    } else if (scheme === '2_year' || scheme === 'year_2') {
+      certMainTitle = 'DIPLOMA';
+      certSubTitle = '2ND YEAR COURSE COMPLETION';
+      certHindiBadge = '(द्वितीय वर्ष डिप्लोमा प्रमाण पत्र)';
+    } else if (scheme === 'combined_2year' || scheme === 'two_year_combined') {
+      certMainTitle = 'DIPLOMA';
+      certSubTitle = '1 YEAR & 2 YEAR COMBINED CERTIFICATE';
+      certHindiBadge = '(प्रथम एवं द्वितीय वर्ष संयुक्त डिप्लोमा प्रमाण पत्र)';
+    } else if (scheme === 'single_semester' || scheme.includes('single')) {
       certMainTitle = 'CERTIFICATE';
       certSubTitle = 'OF PROFICIENCY (SEMESTER)';
       certHindiBadge = '(एकल सेमेस्टर योग्यता प्रमाण पत्र)';
@@ -510,9 +556,12 @@
       certHindiBadge = '(द्वि-सेमेस्टर डिप्लोमा प्रमाण पत्र)';
     } else {
       certMainTitle = 'CERTIFICATE';
-      certSubTitle = 'OF DIPLOMA / COMPLETION';
-      certHindiBadge = '(वार्षिक डिप्लोमा / प्रमाण पत्र)';
+      certSubTitle = 'OF DIPLOMA / COMPLETION (SINGLE)';
+      certHindiBadge = '(एकल / वार्षिक डिप्लोमा प्रमाण पत्र)';
     }
+    const y1Grade = data.year1_grade || s.year1_grade || '';
+    const y2Grade = data.year2_grade || s.year2_grade || '';
+    const hasDualGrades = Boolean(y1Grade || y2Grade);
 
     const councilAddress = data.council_address || 'Purvanchal Education & Skill Council, Main Road, Shahgarh, Azamgarh, Uttar Pradesh - 276139 | Helpline: info@pescouncil.in | Web: pescouncil.in';
     const centreAddress = data.centre_address || (c.address ? `${c.address}, ${c.district || ''}, ${c.state || ''} - ${c.pin || ''}` : `${c.district || 'Azamgarh'}, ${c.state || 'Uttar Pradesh'}`);
@@ -536,11 +585,7 @@
           <!-- Top Header -->
           <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:8px;">
             <!-- Left: Centre Logo or Council Logo -->
-            <div style="width:85px; height:85px; border-radius:50%; border:2px solid #d4af37; padding:2px; background:#fff; flex-shrink:0; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
-              ${(centreLogo && centreLogo.trim() && !centreLogo.includes('logo_council.svg')) 
-                ? `<img src="${centreLogo}" alt="Centre Logo" style="width:100%; height:100%; object-fit:contain;">` 
-                : `<div style="text-align:center; padding:4px;"><div style="font-size:2.2rem; line-height:1;">🏫</div><div style="font-size:0.5rem; font-weight:800; color:#08244c; text-transform:uppercase; margin-top:2px;">CENTRE LOGO</div></div>`}
-            </div>
+            ${renderHeaderLogoBox(isCouncilHeader, councilLogo, centreLogo, centreSeal)}
 
             <!-- Center: Names and Accreditations -->
             <div style="text-align:center; flex:1;">
@@ -617,6 +662,14 @@
             <div>
               WITH GRADE &nbsp;<b style="border-bottom:1.5px solid #334155; padding:0 16px; font-size:1.15rem; color:#15803d;">${esc(grade)}</b> &nbsp; FROM OUR AUTHORIZED STUDY CENTRE
             </div>
+            ${hasDualGrades ? `
+            <div style="margin:6px auto; padding:6px 14px; background:#f8fafc; border:1.5px solid #08244c; border-radius:8px; display:inline-flex; gap:18px; font-size:0.86rem; font-weight:800; color:#08244c;">
+              <span>1ST YEAR GRADE: <b style="color:#15803d;">${esc(y1Grade || grade)}</b></span>
+              <span>|</span>
+              <span>2ND YEAR GRADE: <b style="color:#15803d;">${esc(y2Grade || grade)}</b></span>
+              <span>|</span>
+              <span>OVERALL GRADE: <b style="color:#b45309;">${esc(grade)}</b></span>
+            </div>` : ''}
             <div style="font-size:1.3rem; font-weight:900; color:#08244c; text-transform:uppercase; margin:4px 0;">
               ${esc(centreEnglish)}
             </div>
@@ -632,44 +685,7 @@
           </div>
 
           <!-- Bottom Row: 3 Stamps + QR Code -->
-          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:14px; padding:0 6px;">
-            <div style="text-align:center; width:160px;">
-              <div style="height:62px; position:relative; display:flex; align-items:center; justify-content:center;">
-                <img src="${councilSeal}" style="width:60px; height:60px; position:absolute; opacity:0.85;">
-                <img src="${councilSign}" style="width:80px; position:relative; z-index:2;">
-              </div>
-              <div style="border-top:1.5px solid #0f172a; padding-top:4px; font-size:0.72rem; font-weight:800; color:#0f172a;">
-                Signature &amp; Stamp<br>of Head Office
-              </div>
-            </div>
-
-            <div style="text-align:center; width:170px;">
-              <div style="height:62px; position:relative; display:flex; align-items:center; justify-content:center;">
-                <img src="${centreSeal}" style="width:60px; height:60px; position:absolute; opacity:0.85;">
-                <img src="${centreSign}" style="width:80px; position:relative; z-index:2;">
-              </div>
-              <div style="border-top:1.5px solid #0f172a; padding-top:4px; font-size:0.72rem; font-weight:800; color:#0f172a;">
-                Signature &amp; Stamp of<br>Center / Centre Head
-              </div>
-            </div>
-
-            <div style="text-align:center; width:160px;">
-              <div style="height:62px; position:relative; display:flex; align-items:center; justify-content:center;">
-                <img src="${coordSeal}" style="width:60px; height:60px; position:absolute; opacity:0.85;">
-                <img src="${coordSign}" style="width:80px; position:relative; z-index:2;">
-              </div>
-              <div style="border-top:1.5px solid #0f172a; padding-top:4px; font-size:0.72rem; font-weight:800; color:#0f172a;">
-                Signature &amp; Stamp<br>of Coordinator
-              </div>
-            </div>
-
-            <div style="text-align:center; width:100px;">
-              <img src="https://api.qrserver.com/v1/create-qr-code/?size=70x70&data=https%3A%2F%2Fpescouncil.in%2Fverify%2Fcertificate%2F${encodeURIComponent(studentRegNo)}" style="width:65px; height:65px; display:block; margin:0 auto; border:1px solid #08244c; padding:2px; background:#fff;">
-              <div style="font-size:0.56rem; font-weight:800; color:#08244c; margin-top:3px; line-height:1.2;">
-                Verify Certificate<br>Scan QR Code
-              </div>
-            </div>
-          </div>
+          ${renderStampsRowHtml({ councilSeal, councilSign, centreSeal, centreSign, coordSeal, coordSign, qrType: 'certificate', studentRegNo })}
 
           ${renderAccreditationBadgesHtml(councilAddress, centreAddress)}
         </div>
@@ -716,7 +732,19 @@
     let mrkMainTitle = 'MARKSHEET';
     let mrkSubTitle = 'STATEMENT OF MARKS';
     let mrkHindiBadge = '(अंक तालिका)';
-    if (scheme === 'single_semester' || scheme.includes('single')) {
+    if (scheme === '1_year' || scheme === 'year_1') {
+      mrkMainTitle = 'MARKSHEET';
+      mrkSubTitle = '1ST YEAR EXAMINATION';
+      mrkHindiBadge = '(प्रथम वर्ष अंक तालिका)';
+    } else if (scheme === '2_year' || scheme === 'year_2') {
+      mrkMainTitle = 'MARKSHEET';
+      mrkSubTitle = '2ND YEAR EXAMINATION';
+      mrkHindiBadge = '(द्वितीय वर्ष अंक तालिका)';
+    } else if (scheme === 'combined_2year' || scheme === 'two_year_combined') {
+      mrkMainTitle = 'MARKSHEET';
+      mrkSubTitle = '1ST & 2ND YEAR COMBINED';
+      mrkHindiBadge = '(प्रथम एवं द्वितीय वर्ष संयुक्त अंक तालिका)';
+    } else if (scheme === 'single_semester' || scheme.includes('single')) {
       mrkMainTitle = 'MARKSHEET';
       mrkSubTitle = 'SINGLE SEMESTER EXAMINATION';
       mrkHindiBadge = '(एकल सेमेस्टर अंक तालिका)';
@@ -726,8 +754,8 @@
       mrkHindiBadge = '(द्वि-सेमेस्टर संयुक्त अंक तालिका)';
     } else {
       mrkMainTitle = 'MARKSHEET';
-      mrkSubTitle = 'STATEMENT OF MARKS (ANNUAL)';
-      mrkHindiBadge = '(वार्षिक अंक तालिका)';
+      mrkSubTitle = 'STATEMENT OF MARKS (SINGLE / ANNUAL)';
+      mrkHindiBadge = '(एकल / वार्षिक अंक तालिका)';
     }
 
     const councilAddress = data.council_address || 'Purvanchal Education & Skill Council, Main Road, Shahgarh, Azamgarh, Uttar Pradesh - 276139 | Helpline: info@pescouncil.in | Web: pescouncil.in';
@@ -854,9 +882,14 @@
       } else {
         prominentStatementTitle = '1ST SEMESTER STATEMENT OF MARKS';
       }
+    } else if (scheme === '1_year' || scheme === 'year_1') {
+      prominentStatementTitle = '1ST YEAR STATEMENT OF MARKS';
+    } else if (scheme === '2_year' || scheme === 'year_2') {
+      prominentStatementTitle = '2ND YEAR STATEMENT OF MARKS';
+    } else if (scheme === 'combined_2year' || scheme === 'two_year_combined') {
+      prominentStatementTitle = '1ST & 2ND YEAR COMBINED STATEMENT OF MARKS';
     } else {
-      // For all yearly courses/evaluations, strictly display YEARLY STATEMENT OF MARKS
-      prominentStatementTitle = 'YEARLY STATEMENT OF MARKS';
+      prominentStatementTitle = 'SINGLE / YEARLY STATEMENT OF MARKS';
     }
 
     // Determine session (advancing by academic term as circled in reference)
@@ -908,11 +941,7 @@
           <!-- Top Header -->
           <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:8px;">
             <!-- Left: Centre Logo or Council Logo -->
-            <div style="width:85px; height:85px; border-radius:50%; border:2px solid #d4af37; padding:2px; background:#fff; flex-shrink:0; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
-              ${(centreLogo && centreLogo.trim() && !centreLogo.includes('logo_council.svg')) 
-                ? `<img src="${centreLogo}" alt="Centre Logo" style="width:100%; height:100%; object-fit:contain;">` 
-                : `<div style="text-align:center; padding:4px;"><div style="font-size:2.2rem; line-height:1;">🏫</div><div style="font-size:0.5rem; font-weight:800; color:#08244c; text-transform:uppercase; margin-top:2px;">CENTRE LOGO</div></div>`}
-            </div>
+            ${renderHeaderLogoBox(isCouncilHeader, councilLogo, centreLogo, centreSeal)}
 
             <!-- Center: Names and Accreditations -->
             <div style="text-align:center; flex:1;">
@@ -1058,44 +1087,7 @@
           </table>
 
           <!-- Bottom Row: 3 Stamps + QR Code -->
-          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:10px; padding:0 6px;">
-            <div style="text-align:center; width:160px;">
-              <div style="height:62px; position:relative; display:flex; align-items:center; justify-content:center;">
-                <img src="${councilSeal}" style="width:60px; height:60px; position:absolute; opacity:0.85;">
-                <img src="${councilSign}" style="width:80px; position:relative; z-index:2;">
-              </div>
-              <div style="border-top:1.5px solid #0f172a; padding-top:4px; font-size:0.72rem; font-weight:800; color:#0f172a;">
-                Signature &amp; Stamp<br>of Head Office
-              </div>
-            </div>
-
-            <div style="text-align:center; width:170px;">
-              <div style="height:62px; position:relative; display:flex; align-items:center; justify-content:center;">
-                <img src="${centreSeal}" style="width:60px; height:60px; position:absolute; opacity:0.85;">
-                <img src="${centreSign}" style="width:80px; position:relative; z-index:2;">
-              </div>
-              <div style="border-top:1.5px solid #0f172a; padding-top:4px; font-size:0.72rem; font-weight:800; color:#0f172a;">
-                Signature &amp; Stamp of<br>Center / Centre Head
-              </div>
-            </div>
-
-            <div style="text-align:center; width:160px;">
-              <div style="height:62px; position:relative; display:flex; align-items:center; justify-content:center;">
-                <img src="${coordSeal}" style="width:60px; height:60px; position:absolute; opacity:0.85;">
-                <img src="${coordSign}" style="width:80px; position:relative; z-index:2;">
-              </div>
-              <div style="border-top:1.5px solid #0f172a; padding-top:4px; font-size:0.72rem; font-weight:800; color:#0f172a;">
-                Signature &amp; Stamp<br>of Coordinator
-              </div>
-            </div>
-
-            <div style="text-align:center; width:100px;">
-              <img src="https://api.qrserver.com/v1/create-qr-code/?size=70x70&data=https%3A%2F%2Fpescouncil.in%2Fverify%2Fmarksheet%2F${encodeURIComponent(studentRegNo)}" style="width:65px; height:65px; display:block; margin:0 auto; border:1px solid #08244c; padding:2px; background:#fff;">
-              <div style="font-size:0.56rem; font-weight:800; color:#08244c; margin-top:3px; line-height:1.2;">
-                Verify Certificate<br>Scan QR Code
-              </div>
-            </div>
-          </div>
+          ${renderStampsRowHtml({ councilSeal, councilSign, centreSeal, centreSign, coordSeal, coordSign, qrType: 'marksheet', studentRegNo })}
 
           ${renderAccreditationBadgesHtml(councilAddress, centreAddress)}
         </div>

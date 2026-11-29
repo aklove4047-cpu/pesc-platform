@@ -23,7 +23,7 @@ if (!rawSlug || rawSlug.includes('navya') || rawSlug.includes('aryavart') || raw
 let currentSlug = rawSlug;
 // Intercept /api/centre requests to pass active slug & header when established
 const origFetch = window.fetch;
-window.fetch = function(url, init = {}) {
+window.fetch = function (url, init = {}) {
   if (typeof url === 'string' && url.startsWith('/api/centre') && currentSlug) {
     init.headers = init.headers || {};
     if (init.headers instanceof Headers) {
@@ -39,7 +39,7 @@ window.fetch = function(url, init = {}) {
   return origFetch(url, init);
 };
 
-window.refreshCentreWalletBadge = async function(knownBalance) {
+window.refreshCentreWalletBadge = async function (knownBalance) {
   try {
     let bal = knownBalance;
     if (bal === undefined || bal === null) {
@@ -63,19 +63,19 @@ window.refreshCentreWalletBadge = async function(knownBalance) {
   }
 };
 
-window.saveCertAsPdf = function() {
+window.saveCertAsPdf = function () {
   toast('प्रमाणपत्र PDF डाउनलोड करने हेतु प्रिंट विंडो में "Save as PDF" चुनें।');
   setTimeout(() => window.print(), 300);
 };
 
-window.saveMrkAsPdf = function() {
+window.saveMrkAsPdf = function () {
   toast('अंकतालिका PDF डाउनलोड करने हेतु प्रिंट विंडो में "Save as PDF" चुनें।');
   setTimeout(() => window.print(), 300);
 };
 
 // Global Council Authorities Loader
 window._councilAuthorities = null;
-window.ensureAuthoritiesLoaded = async function(force = false) {
+window.ensureAuthoritiesLoaded = async function (force = false) {
   if (force || !window._councilAuthorities || !window._councilAuthorities.head_office || !window._councilAuthorities.head_office.seal_url) {
     try {
       const res = await api('/api/centre/authorities').catch(() => null);
@@ -89,7 +89,7 @@ window.ensureAuthoritiesLoaded = async function(force = false) {
           if (s && s.authorities) window._councilAuthorities = s.authorities;
         }
       }
-    } catch (_) {}
+    } catch (_) { }
   }
   if (typeof currentCentre !== 'undefined' && currentCentre && window._councilAuthorities) {
     window._councilAuthorities.centre = {
@@ -104,7 +104,7 @@ window.ensureAuthoritiesLoaded = async function(force = false) {
 };
 
 // Global Image Upload Handler for Mohar & Sign
-window.setupImageUpload = function(fileInputId, urlInputId, previewBoxId, defaultEmoji) {
+window.setupImageUpload = function (fileInputId, urlInputId, previewBoxId, defaultEmoji) {
   const fileInput = document.getElementById(fileInputId);
   const urlInput = document.getElementById(urlInputId);
   const previewBox = document.getElementById(previewBoxId);
@@ -138,7 +138,7 @@ window.setupImageUpload = function(fileInputId, urlInputId, previewBoxId, defaul
 };
 
 // Global Save Mohar & Sign Handler
-window.saveMoharSign = async function() {
+window.saveMoharSign = async function () {
   const logo_url = ($('#logoUrlInput') && $('#logoUrlInput').value.trim()) || '';
   const seal_url = ($('#sealUrlInput') && $('#sealUrlInput').value.trim()) || '';
   const signature_url = ($('#signUrlInput') && $('#signUrlInput').value.trim()) || '';
@@ -172,7 +172,7 @@ window.saveMoharSign = async function() {
 };
 
 // Global Student Credentials Modal after registration
-window.showStudentCredentialsModal = function(data) {
+window.showStudentCredentialsModal = function (data) {
   const existing = document.getElementById('studentCredentialsModal');
   if (existing) existing.remove();
 
@@ -272,7 +272,7 @@ window.showStudentCredentialsModal = function(data) {
   }
 };
 
-window.selectTopupAmount = function(amt) {
+window.selectTopupAmount = function (amt) {
   const inp = document.getElementById('topupAmountInput');
   if (inp) inp.value = amt;
   const btns = document.querySelectorAll('#walletTopupRequestForm button[type="button"]');
@@ -281,7 +281,7 @@ window.selectTopupAmount = function(amt) {
   });
 };
 
-window.handleWalletTopupSubmit = async function(e) {
+window.handleWalletTopupSubmit = async function (e) {
   e.preventDefault();
   const form = e.target;
   const btn = document.getElementById('btnSubmitTopup');
@@ -885,7 +885,7 @@ function renderSidebar() {
 }
 
 // Helper to determine student marksheet issuance status
-window.getStudentMarksheetInfo = function(s, mrkList) {
+window.getStudentMarksheetInfo = function (s, mrkList) {
   if (!s) return { hasSem1: false, hasSem2: false, hasYear1: false, hasYear2: false, isFullyIssued: false, isSemester: false, studentMrks: [] };
   const allMrks = mrkList || window._centreMarksheets || [];
   const sid = Number(s.id);
@@ -902,8 +902,8 @@ window.getStudentMarksheetInfo = function(s, mrkList) {
   const isIssued = (m) => m && (m.status === 'Approved' || m.status === 'Valid' || m.status === 'Issued' || m.centre_signed || m.head_approved || m.marksheet_no);
 
   const hasSem1 = studentMrks.some(m => isIssued(m) && (
-    String(m.term || '').toLowerCase().includes('sem 1') || 
-    String(m.term || '').toLowerCase().includes('semester 1') || 
+    String(m.term || '').toLowerCase().includes('sem 1') ||
+    String(m.term || '').toLowerCase().includes('semester 1') ||
     String(m.term || '').toLowerCase().includes('1st sem') ||
     String(m.term || '').toLowerCase().includes('sem-1') ||
     String(m.term || '').toLowerCase().includes('semester i') ||
@@ -912,8 +912,8 @@ window.getStudentMarksheetInfo = function(s, mrkList) {
     String(m.term || '').toLowerCase() === '1st semester'
   ));
   const hasSem2 = studentMrks.some(m => isIssued(m) && (
-    String(m.term || '').toLowerCase().includes('sem 2') || 
-    String(m.term || '').toLowerCase().includes('semester 2') || 
+    String(m.term || '').toLowerCase().includes('sem 2') ||
+    String(m.term || '').toLowerCase().includes('semester 2') ||
     String(m.term || '').toLowerCase().includes('2nd sem') ||
     String(m.term || '').toLowerCase().includes('sem-2') ||
     String(m.term || '').toLowerCase().includes('semester ii') ||
@@ -1307,7 +1307,7 @@ const views = {
                 <label style="display:block; font-size:0.82rem; font-weight:700; color:#475569; margin-bottom:4px;">Course To Be Join *</label>
                 <select name="course_id" id="addStudentCourseSelect" required style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:4px; font-size:0.92rem; background:#fff;">
                   <option value="">Select Course</option>
-                  ${courses.map(co => `<option value="${co.id}" data-duration="${co.duration_months || 12}" data-fee="${co.selling_price_paise ? Math.round(co.selling_price_paise/100) : (co.fee_rupees || 12000)}">${esc(co.code)} - ${esc(co.name)}</option>`).join('')}
+                  ${courses.map(co => `<option value="${co.id}" data-duration="${co.duration_months || 12}" data-fee="${co.selling_price_paise ? Math.round(co.selling_price_paise / 100) : (co.fee_rupees || 12000)}">${esc(co.code)} - ${esc(co.name)}</option>`).join('')}
                 </select>
               </div>
             </div>
@@ -1581,15 +1581,15 @@ const views = {
 
       <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:20px;">
         ${courses.map(co => {
-          const sysFee = Math.round((co.system_fee_paise || 50000) / 100);
-          const sellFee = co.fee_rupees || Math.round((co.selling_price_paise || 800000) / 100);
-          const margin = sellFee - sysFee;
-          let subjects = [];
-          try {
-            subjects = typeof co.subjects === 'string' ? JSON.parse(co.subjects) : (co.subjects || []);
-          } catch(e) { subjects = []; }
+      const sysFee = Math.round((co.system_fee_paise || 50000) / 100);
+      const sellFee = co.fee_rupees || Math.round((co.selling_price_paise || 800000) / 100);
+      const margin = sellFee - sysFee;
+      let subjects = [];
+      try {
+        subjects = typeof co.subjects === 'string' ? JSON.parse(co.subjects) : (co.subjects || []);
+      } catch (e) { subjects = []; }
 
-          return `
+      return `
             <div class="card" style="border-top: 4px solid var(--c-green-emerald); padding:22px; background:#fff; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 4px 14px rgba(0,0,0,0.06); border-radius:12px;">
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; gap:8px;">
@@ -1612,9 +1612,9 @@ const views = {
                   </div>
                   <div style="display:flex; flex-wrap:wrap; gap:5px;">
                     ${subjects.length > 0
-                      ? subjects.slice(0, 3).map(s => `<span style="background:#ffffff; border:1px solid #cbd5e1; border-radius:4px; padding:2px 6px; font-size:0.74rem; color:#334155; font-weight:600;">📖 ${esc(s.name || s)}</span>`).join('') + (subjects.length > 3 ? `<span style="background:#f1f5f9; padding:2px 6px; border-radius:4px; font-size:0.72rem; color:#64748b; font-weight:700;">+${subjects.length - 3} more</span>` : '')
-                      : `<span style="font-size:0.75rem; color:#94a3b8; font-style:italic;">Standard Council Syllabus Included</span>`
-                    }
+          ? subjects.slice(0, 3).map(s => `<span style="background:#ffffff; border:1px solid #cbd5e1; border-radius:4px; padding:2px 6px; font-size:0.74rem; color:#334155; font-weight:600;">📖 ${esc(s.name || s)}</span>`).join('') + (subjects.length > 3 ? `<span style="background:#f1f5f9; padding:2px 6px; border-radius:4px; font-size:0.72rem; color:#64748b; font-weight:700;">+${subjects.length - 3} more</span>` : '')
+          : `<span style="font-size:0.75rem; color:#94a3b8; font-style:italic;">Standard Council Syllabus Included</span>`
+        }
                   </div>
                 </div>
 
@@ -1626,11 +1626,11 @@ const views = {
                   </div>
                   <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.82rem; background:#f0fdf4; padding:3px 8px; border-radius:5px;">
                     <span style="color:#166534; font-weight:700;">📜 Single/Yearly Marksheet &amp; Cert:</span>
-                    <b style="color:#166534;">₹${co.single_fee_rupees || Math.round((co.single_fee_paise || 20000)/100)}</b>
+                    <b style="color:#166534;">₹${co.single_fee_rupees || Math.round((co.single_fee_paise || 20000) / 100)}</b>
                   </div>
                   <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:0.82rem; background:#eff6ff; padding:3px 8px; border-radius:5px;">
                     <span style="color:#1e40af; font-weight:700;">📚 Semester Marksheet &amp; Cert:</span>
-                    <b style="color:#1e40af;">₹${co.semester_fee_rupees || Math.round((co.semester_fee_paise || 60000)/100)}</b>
+                    <b style="color:#1e40af;">₹${co.semester_fee_rupees || Math.round((co.semester_fee_paise || 60000) / 100)}</b>
                   </div>
                   <div style="display:flex; justify-content:space-between; border-top:1px dashed #e2e8f0; padding-top:6px;">
                     <span class="muted">Your Centre Net Margin:</span>
@@ -1656,7 +1656,7 @@ const views = {
               </div>
             </div>
           `;
-        }).join('')}
+    }).join('')}
       </div>
 
       <!-- Custom Showcase / Showoff Courses Section -->
@@ -1799,11 +1799,11 @@ const views = {
             </thead>
             <tbody>
               ${students.map(s => {
-                const total = s.fee_total || 12000;
-                const paid = s.fee_paid || 0;
-                const pend = Math.max(0, total - paid);
-                const isPaid = pend === 0;
-                return `
+      const total = s.fee_total || 12000;
+      const paid = s.fee_paid || 0;
+      const pend = Math.max(0, total - paid);
+      const isPaid = pend === 0;
+      return `
                   <tr>
                     <td><b style="font-family:monospace;">${esc(s.student_code)}</b></td>
                     <td><b>${esc(s.name)}</b></td>
@@ -1821,7 +1821,7 @@ const views = {
                     </td>
                   </tr>
                 `;
-              }).join('')}
+    }).join('')}
             </tbody>
           </table>
         </div>
@@ -1925,18 +1925,18 @@ const views = {
           </thead>
           <tbody>
             ${list.map((s, idx) => {
-              const mrkInfo = window.getStudentMarksheetInfo(s, allMrks);
-              const cert = allCerts.find(c => c.student_id == s.id || c.student_code === s.student_code || c.roll_no === s.roll_no);
-              const mrk = (mrkInfo.studentMrks && mrkInfo.studentMrks[0]) || allMrks.find(m => m.student_id == s.id || m.student_code === s.student_code || m.roll_no === s.roll_no);
-              
-              const gradeStr = (cert && cert.grade) || (mrk && mrk.grade) || s.grade || 'A';
-              const pctStr = (mrk && (mrk.percentage || mrk.marks_percentage)) || s.percentage || '78.5';
-              const issueDate = (cert && (cert.issued_at || cert.issue_date)) || (mrk && (mrk.issued_at || mrk.issue_date)) || new Date().toISOString().slice(0, 10);
-              const courseTitle = esc(s.course || s.course_name || 'Diploma');
+        const mrkInfo = window.getStudentMarksheetInfo(s, allMrks);
+        const cert = allCerts.find(c => c.student_id == s.id || c.student_code === s.student_code || c.roll_no === s.roll_no);
+        const mrk = (mrkInfo.studentMrks && mrkInfo.studentMrks[0]) || allMrks.find(m => m.student_id == s.id || m.student_code === s.student_code || m.roll_no === s.roll_no);
 
-              const isSemesterCourse = mrkInfo.isSemester;
+        const gradeStr = (cert && cert.grade) || (mrk && mrk.grade) || s.grade || 'A';
+        const pctStr = (mrk && (mrk.percentage || mrk.marks_percentage)) || s.percentage || '78.5';
+        const issueDate = (cert && (cert.issued_at || cert.issue_date)) || (mrk && (mrk.issued_at || mrk.issue_date)) || new Date().toISOString().slice(0, 10);
+        const courseTitle = esc(s.course || s.course_name || 'Diploma');
 
-              return `
+        const isSemesterCourse = mrkInfo.isSemester;
+
+        return `
                 <tr style="border-bottom:1px solid #e2e8f0; background:${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};">
                   <td style="padding:10px 12px; text-align:center; color:#64748b; font-weight:700;">${idx + 1}</td>
                   
@@ -1986,7 +1986,7 @@ const views = {
                   </td>
                 </tr>
               `;
-            }).join('')}
+      }).join('')}
           </tbody>
         </table>
       `;
@@ -2066,17 +2066,17 @@ const views = {
             <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:4px;">Select Enrolled Candidate (अजारी छात्र चुनें):</label>
             <select id="certStudentSelect" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-weight:600;">
               ${unissuedStudents.length > 0 ? unissuedStudents.map(s => {
-                const mrkInfo = window.getStudentMarksheetInfo(s, mData.marksheets);
-                let badge = '';
-                if (!mrkInfo.isFullyIssued) {
-                  badge = mrkInfo.isSemester 
-                    ? (!mrkInfo.hasSem1 && !mrkInfo.hasSem2 ? '⚠️ [अंकतालिका Sem 1 & 2 लंबित]' : (!mrkInfo.hasSem1 ? '⚠️ [अंकतालिका Sem 1 लंबित]' : '⚠️ [अंकतालिका Sem 2 लंबित]'))
-                    : '⚠️ [वार्षिक अंकतालिका लंबित]';
-                } else {
-                  badge = '⭐ [अंकतालिका पूर्ण ✓]';
-                }
-                return `<option value="${s.id}" data-name="${esc(s.name)}" data-father="${esc(s.father_name || 'Shri Parent')}" data-mother="${esc(s.mother_name || 'Smt Parent')}" data-code="${esc(s.student_code)}" data-course="${esc(s.course)}" data-photo="${esc(s.photo || s.photo_url || '')}" data-eval_type="${esc(s.evaluation_type || 'annual')}" data-term="${esc(s.term || 'Annual')}" data-cert_no="${esc(s.cert_no || '')}" data-is_passout="${s.is_passout ? '1' : ''}">${esc(s.name)} (${esc(s.student_code)}) – ${esc(s.course)} ${badge}</option>`;
-              }).join('') : '<option value="">-- सभी पंजीकृत छात्रों के प्रमाणपत्र जारी हो चुके हैं --</option>'}
+      const mrkInfo = window.getStudentMarksheetInfo(s, mData.marksheets);
+      let badge = '';
+      if (!mrkInfo.isFullyIssued) {
+        badge = mrkInfo.isSemester
+          ? (!mrkInfo.hasSem1 && !mrkInfo.hasSem2 ? '⚠️ [अंकतालिका Sem 1 & 2 लंबित]' : (!mrkInfo.hasSem1 ? '⚠️ [अंकतालिका Sem 1 लंबित]' : '⚠️ [अंकतालिका Sem 2 लंबित]'))
+          : '⚠️ [वार्षिक अंकतालिका लंबित]';
+      } else {
+        badge = '⭐ [अंकतालिका पूर्ण ✓]';
+      }
+      return `<option value="${s.id}" data-name="${esc(s.name)}" data-father="${esc(s.father_name || 'Shri Parent')}" data-mother="${esc(s.mother_name || 'Smt Parent')}" data-code="${esc(s.student_code)}" data-course="${esc(s.course)}" data-photo="${esc(s.photo || s.photo_url || '')}" data-eval_type="${esc(s.evaluation_type || 'annual')}" data-term="${esc(s.term || 'Annual')}" data-cert_no="${esc(s.cert_no || '')}" data-is_passout="${s.is_passout ? '1' : ''}">${esc(s.name)} (${esc(s.student_code)}) – ${esc(s.course)} ${badge}</option>`;
+    }).join('') : '<option value="">-- सभी पंजीकृत छात्रों के प्रमाणपत्र जारी हो चुके हैं --</option>'}
             </select>
           </div>
 
@@ -2227,21 +2227,21 @@ const views = {
             <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:4px;">Select Candidate (छात्र चुनें):</label>
             <select id="mrkStudentSelect" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; font-weight:600;">
               ${students.length > 0 ? students.map(s => {
-                const info = window.getStudentMarksheetInfo(s, mData.marksheets);
-                let badge = '';
-                if (info.isFullyIssued) {
-                  badge = '✅ [अंकतालिका जारी - View & Print]';
-                } else if (info.isSemester) {
-                  if (info.hasSem1) {
-                    badge = '⭐ [सेमेस्टर 1 जारी ✓ ➔ सेमेस्टर 2 तैयार]';
-                  } else {
-                    badge = '[सेमेस्टर 1 लंबित]';
-                  }
-                } else {
-                  badge = '[वार्षिक अंकतालिका लंबित]';
-                }
-                return `<option value="${s.id}" data-name="${esc(s.name)}" data-father="${esc(s.father_name || 'Shri Parent')}" data-mother="${esc(s.mother_name || 'Smt Parent')}" data-code="${esc(s.student_code)}" data-course="${esc(s.course)}" data-photo="${esc(s.photo || s.photo_url || '')}" data-eval_type="${esc(s.evaluation_type || s.course_type || (info.isSemester ? 'semester' : 'annual'))}" data-term="${esc(s.term || 'Annual')}" data-has_sem1="${info.hasSem1 ? '1' : '0'}" data-has_sem2="${info.hasSem2 ? '1' : '0'}" data-marksheet_no="${esc(s.marksheet_no || '')}" data-is_passout="${s.is_passout ? '1' : ''}">${esc(s.name)} (${esc(s.student_code)}) – ${esc(s.course)} ${badge}</option>`;
-              }).join('') : '<option value="">-- कोई पंजीकृत छात्र उपलब्ध नहीं है --</option>'}
+      const info = window.getStudentMarksheetInfo(s, mData.marksheets);
+      let badge = '';
+      if (info.isFullyIssued) {
+        badge = '✅ [अंकतालिका जारी - View & Print]';
+      } else if (info.isSemester) {
+        if (info.hasSem1) {
+          badge = '⭐ [सेमेस्टर 1 जारी ✓ ➔ सेमेस्टर 2 तैयार]';
+        } else {
+          badge = '[सेमेस्टर 1 लंबित]';
+        }
+      } else {
+        badge = '[वार्षिक अंकतालिका लंबित]';
+      }
+      return `<option value="${s.id}" data-name="${esc(s.name)}" data-father="${esc(s.father_name || 'Shri Parent')}" data-mother="${esc(s.mother_name || 'Smt Parent')}" data-code="${esc(s.student_code)}" data-course="${esc(s.course)}" data-photo="${esc(s.photo || s.photo_url || '')}" data-eval_type="${esc(s.evaluation_type || s.course_type || (info.isSemester ? 'semester' : 'annual'))}" data-term="${esc(s.term || 'Annual')}" data-has_sem1="${info.hasSem1 ? '1' : '0'}" data-has_sem2="${info.hasSem2 ? '1' : '0'}" data-marksheet_no="${esc(s.marksheet_no || '')}" data-is_passout="${s.is_passout ? '1' : ''}">${esc(s.name)} (${esc(s.student_code)}) – ${esc(s.course)} ${badge}</option>`;
+    }).join('') : '<option value="">-- कोई पंजीकृत छात्र उपलब्ध नहीं है --</option>'}
             </select>
           </div>
 
@@ -3058,7 +3058,7 @@ const views = {
             <tbody>
               ${reqs.length ? reqs.map(r => `
                 <tr>
-                  <td>${new Date(r.created_at).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })}</td>
+                  <td>${new Date(r.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
                   <td><b style="color:#064e3b; font-size:1rem;">₹${(r.amount_paise / 100).toLocaleString('en-IN')}</b></td>
                   <td><span class="badge alt">${esc((r.payment_mode || 'upi').toUpperCase())}</span></td>
                   <td><b style="font-family:monospace; color:#0284c7;">${esc(r.utr_number)}</b></td>
@@ -3069,7 +3069,7 @@ const views = {
                   </td>
                   <td>
                     ${r.status === 'pending' ? `
-                      <a href="https://wa.me/${esc(ho.whatsapp_number || '919876543210')}?text=${encodeURIComponent(`Namaste Head Office, I have requested wallet top-up of ₹${(r.amount_paise/100)} (UTR: ${r.utr_number}). Centre: ${(currentCentre && currentCentre.name) || 'Centre'} (${(currentCentre && currentCentre.centre_code) || ''}). Please approve in admin panel.`)}" target="_blank" class="btn sm" style="background:#25D366; color:#fff; text-decoration:none; font-weight:700;">
+                      <a href="https://wa.me/${esc(ho.whatsapp_number || '919876543210')}?text=${encodeURIComponent(`Namaste Head Office, I have requested wallet top-up of ₹${(r.amount_paise / 100)} (UTR: ${r.utr_number}). Centre: ${(currentCentre && currentCentre.name) || 'Centre'} (${(currentCentre && currentCentre.centre_code) || ''}). Please approve in admin panel.`)}" target="_blank" class="btn sm" style="background:#25D366; color:#fff; text-decoration:none; font-weight:700;">
                         📱 Send on WhatsApp
                       </a>
                     ` : r.status === 'approved' ? `
@@ -3108,11 +3108,11 @@ const views = {
             </thead>
             <tbody>
               ${w.ledger && w.ledger.length ? w.ledger.map(l => {
-                const isCredit = (l.kind === 'credit' || l.type === 'credit');
-                const amtPaise = l.amount_paise !== undefined ? l.amount_paise : ((l.amount || 0) * 100);
-                const balPaise = l.balance_after !== undefined ? (l.balance_after > 100000 ? l.balance_after : l.balance_after * 100) : 0;
-                const dateStr = l.created_at ? new Date(l.created_at).toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : (l.date || 'Today');
-                return `
+      const isCredit = (l.kind === 'credit' || l.type === 'credit');
+      const amtPaise = l.amount_paise !== undefined ? l.amount_paise : ((l.amount || 0) * 100);
+      const balPaise = l.balance_after !== undefined ? (l.balance_after > 100000 ? l.balance_after : l.balance_after * 100) : 0;
+      const dateStr = l.created_at ? new Date(l.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : (l.date || 'Today');
+      return `
                 <tr>
                   <td>${dateStr}</td>
                   <td>
@@ -3127,7 +3127,8 @@ const views = {
                   <td>${esc(l.description || l.note || 'System Fee')}</td>
                   <td><span style="font-family:monospace; font-size:0.8rem; color:#64748b;">${esc(l.reference || 'REF-' + (l.id || '1'))}</span></td>
                 </tr>
-              `;}).join('') : `
+              `;
+    }).join('') : `
                 <tr>
                   <td colspan="6" style="text-align:center; padding:20px; color:#64748b;">No wallet transactions recorded yet.</td>
                 </tr>
@@ -3309,8 +3310,8 @@ const views = {
               <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
                 <div style="width:80px; height:80px; border-radius:10px; border:2px solid #047857; background:#ffffff; display:flex; align-items:center; justify-content:center; overflow:hidden;" id="centreLogoPreviewBox">
                   ${c.logo_url && (c.logo_url.startsWith('http') || c.logo_url.startsWith('data:image') || c.logo_url.startsWith('/'))
-                    ? `<img src="${esc(c.logo_url)}" style="width:100%; height:100%; object-fit:contain;" id="centreLogoPreviewImg">`
-                    : `<span style="font-size:2.2rem;">🏛️</span>`}
+        ? `<img src="${esc(c.logo_url)}" style="width:100%; height:100%; object-fit:contain;" id="centreLogoPreviewImg">`
+        : `<span style="font-size:2.2rem;">🏛️</span>`}
                 </div>
                 <div style="flex:1; min-width:240px;">
                   <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
@@ -3565,8 +3566,8 @@ const views = {
       : (ws.hero_banner_url ? [ws.hero_banner_url] : ['/assets/img/classroom.jpg', '/assets/img/centre_varanasi.jpg']);
     if (!initialBanners.length) initialBanners = ['/assets/img/classroom.jpg', '/assets/img/centre_varanasi.jpg'];
 
-    const featuredSet = new Set(Array.isArray(ws.featured_course_ids) && ws.featured_course_ids.length > 0 
-      ? ws.featured_course_ids.map(Number) 
+    const featuredSet = new Set(Array.isArray(ws.featured_course_ids) && ws.featured_course_ids.length > 0
+      ? ws.featured_course_ids.map(Number)
       : courses.map(co => Number(co.id)));
 
     V.innerHTML = `
@@ -3821,9 +3822,9 @@ const views = {
 
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px;" id="popularCoursesGrid">
               ${courses.map(co => {
-                const isChecked = featuredSet.has(Number(co.id));
-                const studentFee = co.local_fee_rupees || co.fee_rupees || 4000;
-                return `
+      const isChecked = featuredSet.has(Number(co.id));
+      const studentFee = co.local_fee_rupees || co.fee_rupees || 4000;
+      return `
                   <label style="border:1.5px solid ${isChecked ? '#047857' : '#cbd5e1'}; background:${isChecked ? '#f0fdf4' : '#ffffff'}; border-radius:8px; padding:12px; cursor:pointer; display:flex; gap:10px; align-items:flex-start; transition:all 0.2s;" class="popular-course-card">
                     <input type="checkbox" class="chk-popular-course" value="${co.id}" ${isChecked ? 'checked' : ''} style="margin-top:4px; width:18px; height:18px; accent-color:#047857;">
                     <div style="flex:1;">
@@ -3836,7 +3837,7 @@ const views = {
                     </div>
                   </label>
                 `;
-              }).join('')}
+    }).join('')}
             </div>
           </div>
 
@@ -4020,7 +4021,7 @@ const views = {
     }
 
     // Interactive Slider Management Helpers
-    window.attachSlideEvents = function(row) {
+    window.attachSlideEvents = function (row) {
       const urlInput = row.querySelector('.banner-slide-url-input');
       const fileInput = row.querySelector('.banner-slide-file-input');
       const previewImg = row.querySelector('.slide-thumb-preview');
@@ -4090,7 +4091,7 @@ const views = {
       };
     }
 
-    window.addBannerPreset = function(presetUrl) {
+    window.addBannerPreset = function (presetUrl) {
       const container = document.getElementById('bannerSlidesContainer');
       if (!container) return;
       const count = container.querySelectorAll('.banner-slide-row').length + 1;
@@ -4120,7 +4121,7 @@ const views = {
       toast('Preset banner added to slider!');
     };
 
-    window.selectAllPopularCourses = function(select) {
+    window.selectAllPopularCourses = function (select) {
       $$('.chk-popular-course', V).forEach(chk => {
         chk.checked = select;
         const card = chk.closest('.popular-course-card');
@@ -4131,7 +4132,7 @@ const views = {
       });
     };
 
-    window.selectTopCourses = function(count) {
+    window.selectTopCourses = function (count) {
       let idx = 0;
       $$('.chk-popular-course', V).forEach(chk => {
         const isSelected = idx < count;
@@ -4209,6 +4210,47 @@ const views = {
         alert('✅ वेबसाइट कस्टमाइज़ेशन सेव हो गया!\n\nअब आपकी सेंटर वेबसाइट (' + liveSiteUrl + ') पर नया लुक, थीम कलर और बैनर लाइव हो चुका है।');
       });
     };
+
+    // Centre Photo Gallery Manager
+    const galCard = document.createElement('div');
+    galCard.className = 'card';
+    galCard.style.cssText = 'margin-top:20px; padding:18px;';
+    galCard.innerHTML = `
+      <h3 style="margin-bottom:8px;">🖼️ Centre Photo Gallery (सेंटर फोटो गैलरी)</h3>
+      <form id="centreGalleryForm" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input name="title" required placeholder="Photo Title" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; flex:1; min-width:160px;">
+        <input name="image_url" id="centreGalUrl" required placeholder="Image URL or upload" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; flex:1.4; min-width:200px;">
+        <input type="file" id="centreGalFile" accept="image/*" style="font-size:0.8rem;">
+        <button class="btn gold" type="submit">+ Add Photo</button>
+      </form>
+      <div id="centreGalleryAdminList" style="margin-top:12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px;"></div>
+    `;
+    V.appendChild(galCard);
+
+    const loadCentreGal = async () => {
+      const gRes = await api('/api/centre/gallery').catch(() => ({ items: [] }));
+      const el = $('#centreGalleryAdminList');
+      if (el) el.innerHTML = (gRes.items || []).map(it => `
+        <div style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;font-size:0.8rem;">
+          <img src="${safeEsc(it.image_url)}" style="width:100%;height:95px;object-fit:cover;display:block;">
+          <div style="padding:6px;display:flex;justify-content:space-between;align-items:center;">
+            <span>${safeEsc(it.title)}</span>
+            <button type="button" class="btn sm red" onclick="api('/api/centre/gallery/${it.id}',{method:'DELETE'}).then(()=>switchModule('website'))">×</button>
+          </div>
+        </div>`).join('') || '<p class="muted">No gallery photos added yet.</p>';
+    };
+    loadCentreGal();
+
+    $('#centreGalFile').onchange = async (e) => {
+      if (e.target.files[0]) $('#centreGalUrl').value = await imgToBase64(e.target.files[0]);
+    };
+    $('#centreGalleryForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await api('/api/centre/gallery', { method: 'POST', body: form(e.target) });
+      e.target.reset();
+      toast('Centre gallery photo added!');
+      loadCentreGal();
+    };
   }
 };
 
@@ -4222,7 +4264,7 @@ function switchModule(modId) {
 }
 
 // Toggle Student Action Menu dropdown (PMKVYEDU Strategy)
-window.toggleStudentActionMenu = function(e, studentId) {
+window.toggleStudentActionMenu = function (e, studentId) {
   e.stopPropagation();
   const dropdown = document.getElementById(`stuActionDropdown_${studentId}`);
   const allDropdowns = document.querySelectorAll('.stu-action-menu');
@@ -4305,11 +4347,11 @@ function renderStudentTable(students, isPassout = false) {
     ['Total Fees', (r) => `₹${(r.fee_total || 12000).toLocaleString('en-IN')}`],
     ['Paid', (r) => `<span style="color:#16a34a; font-weight:700;">₹${(r.fee_paid || 0).toLocaleString('en-IN')}</span>`],
     ['Actions', (r) => {
-      const certBtn = r.certificate_id 
-        ? `<a href="/print?type=certificate&student_id=${r.id}&slug=${encodeURIComponent(currentSlug)}" target="_blank" class="btn sm gold" style="font-weight:700;text-decoration:none;" title="Print Certificate">🎓 Cert</a>` 
+      const certBtn = r.certificate_id
+        ? `<a href="/print?type=certificate&student_id=${r.id}&slug=${encodeURIComponent(currentSlug)}" target="_blank" class="btn sm gold" style="font-weight:700;text-decoration:none;" title="Print Certificate">🎓 Cert</a>`
         : `<button class="btn sm gold" onclick="viewIssuedStudentCert(${r.id})" title="Issue / Print Certificate">🎓 Cert</button>`;
-      const mrkBtn = r.marksheet_id 
-        ? `<a href="/print?type=marksheet&student_id=${r.id}&slug=${encodeURIComponent(currentSlug)}" target="_blank" class="btn sm" style="background:#0284c7;color:#fff;font-weight:700;text-decoration:none;" title="Print Marksheet">📊 Mrk</a>` 
+      const mrkBtn = r.marksheet_id
+        ? `<a href="/print?type=marksheet&student_id=${r.id}&slug=${encodeURIComponent(currentSlug)}" target="_blank" class="btn sm" style="background:#0284c7;color:#fff;font-weight:700;text-decoration:none;" title="Print Marksheet">📊 Mrk</a>`
         : `<button class="btn sm" style="background:#0284c7;color:#fff;font-weight:700;" onclick="viewIssuedStudentMrk(${r.id})" title="Issue / Print Marksheet">📊 Mrk</button>`;
       return `
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -4333,12 +4375,13 @@ function renderStudentTable(students, isPassout = false) {
           </div>
         </div>
       </div>
-    `; }]
+    `;
+    }]
   ], students);
 }
 
 // Student Status Toggle (Active vs Passout)
-window.toggleCentreStudentStatus = async function(studentId, isPassout) {
+window.toggleCentreStudentStatus = async function (studentId, isPassout) {
   try {
     await api(`/api/centre/students/${studentId}/toggle-status`, {
       method: 'POST',
@@ -4352,7 +4395,7 @@ window.toggleCentreStudentStatus = async function(studentId, isPassout) {
 };
 
 // Delete ONLY Marksheet (preserves student registration and profile)
-window.deleteCentreMarksheet = async function(marksheetId, studentId, studentName, term) {
+window.deleteCentreMarksheet = async function (marksheetId, studentId, studentName, term) {
   const termLabel = term ? ` (${term})` : '';
   const confirmed = confirm(`⚠️ अंकतालिका विलोपन (Delete Marksheet):\n\nक्या आप वाकई छात्र "${studentName || 'छात्र'}" की अंकतालिका${termLabel} को हटाना चाहते हैं?\n\n✅ सुरक्षित: छात्र का प्रवेश व खाता (Student Record) पूरी तरह सुरक्षित रहेगा, केवल अंकतालिका हटेगी ताकि आप आवश्यकता पड़ने पर पुनः नई अंकतालिका जारी कर सकें।`);
   if (!confirmed) return;
@@ -4377,7 +4420,7 @@ window.deleteCentreMarksheet = async function(marksheetId, studentId, studentNam
 };
 
 // Delete ONLY Certificate (preserves student registration and profile)
-window.deleteCentreCertificate = async function(certId, studentId, studentName) {
+window.deleteCentreCertificate = async function (certId, studentId, studentName) {
   const confirmed = confirm(`⚠️ प्रमाणपत्र विलोपन (Delete Certificate):\n\nक्या आप वाकई छात्र "${studentName || 'छात्र'}" का प्रमाणपत्र (Certificate) हटाना चाहते हैं?\n\n✅ सुरक्षित: छात्र का प्रवेश व खाता सुरक्षित रहेगा, केवल प्रमाणपत्र हटेगा।`);
   if (!confirmed) return;
 
@@ -4400,7 +4443,7 @@ window.deleteCentreCertificate = async function(certId, studentId, studentName) 
 };
 
 // Permanent Student Delete by Centre
-window.deleteCentreStudent = async function(id, name, code) {
+window.deleteCentreStudent = async function (id, name, code) {
   const confirmed = confirm(`⚠️ छात्र विलोपन (Delete Student):\n\nक्या आप वाकई छात्र "${name || 'छात्र'}" (${code || id}) को पोर्टल से हटाना चाहते हैं?\n\n- इस छात्र का विवरण हमेशा के लिए हटा दिया जाएगा।\n- इस छात्र के प्रमाणपत्र एवं अंकतालिकाएं भी हटा दी जाएंगी।\n\nडिलीट करने के लिए 'OK' पर क्लिक करें।`);
   if (!confirmed) return;
   try {
@@ -4420,7 +4463,7 @@ window.deleteCentreStudent = async function(id, name, code) {
   }
 };
 
-window.viewIssuedStudentCert = async function(studentId) {
+window.viewIssuedStudentCert = async function (studentId) {
   if (typeof activeTab !== 'undefined' && activeTab !== 'CertificatePrinting') {
     switchModule('CertificatePrinting');
     await new Promise(r => setTimeout(r, 120));
@@ -4432,7 +4475,7 @@ window.viewIssuedStudentCert = async function(studentId) {
   }, 100);
 };
 
-window.viewIssuedStudentMrk = async function(studentId) {
+window.viewIssuedStudentMrk = async function (studentId) {
   if (typeof activeTab !== 'undefined' && activeTab !== 'MarksheetPrinting') {
     switchModule('MarksheetPrinting');
     await new Promise(r => setTimeout(r, 150));
@@ -4449,7 +4492,7 @@ window.viewIssuedStudentMrk = async function(studentId) {
 };
 
 // Image 2: Official Printable Student Admission Form Modal
-window.showAdmissionFormModal = async function(studentOrId) {
+window.showAdmissionFormModal = async function (studentOrId) {
   let stu = studentOrId;
   if (!stu || typeof stu === 'number' || typeof stu === 'string') {
     const sId = stu || null;
@@ -4508,10 +4551,10 @@ window.showAdmissionFormModal = async function(studentOrId) {
 
       <div id="admissionFormPrintArea" style="padding:16px;">
         ${window.OfficialTemplates ? window.OfficialTemplates.renderAdmissionFormHtml({
-          student: stu,
-          centre: currentCentre || centre,
-          authorities: window._councilAuthorities
-        }) : '<p>Loading template...</p>'}
+    student: stu,
+    centre: currentCentre || centre,
+    authorities: window._councilAuthorities
+  }) : '<p>Loading template...</p>'}
       </div>
     </div>
   `;
@@ -4519,12 +4562,12 @@ window.showAdmissionFormModal = async function(studentOrId) {
   modal.style.display = 'flex';
 };
 
-window.quickViewStudent = function(id) {
+window.quickViewStudent = function (id) {
   showAdmissionFormModal(id);
 };
 
 // Edit Student Particulars & Fees Modal
-window.openEditStudentModal = async function(id) {
+window.openEditStudentModal = async function (id) {
   try {
     const existing = document.getElementById('centreEditStudentModal');
     if (existing) existing.remove();
@@ -4812,7 +4855,7 @@ window.openEditStudentModal = async function(id) {
   }
 };
 
-window.printReceipt = function(id) {
+window.printReceipt = function (id) {
   const stu = (window._currentStudents || []).find(s => s.id == id);
   if (!stu) return;
   showAdmissionFormModal(stu);
@@ -4823,7 +4866,7 @@ if (!window._issuedCerts) window._issuedCerts = {};
 if (!window._issuedMrks) window._issuedMrks = {};
 
 // Wallet Deduction & Official Issuance Handlers (Prominently Visible & Functional)
-window.signAndIssueCert = async function(certDbId, studentId, feeAmount) {
+window.signAndIssueCert = async function (certDbId, studentId, feeAmount) {
   const sel = $('#certStudentSelect');
   const opt = sel ? sel.selectedOptions[0] : null;
   const stu = (window._currentStudents || []).find(s => s.id == studentId) || {};
@@ -4882,7 +4925,7 @@ window.signAndIssueCert = async function(certDbId, studentId, feeAmount) {
   }
 };
 
-window.reissueCert = async function(certDbId, studentId, feeAmount) {
+window.reissueCert = async function (certDbId, studentId, feeAmount) {
   const fee = feeAmount || 200;
   if (!confirm(`क्या आप पुनः ₹${fee} वॉलेट से काटकर प्रमाणपत्र को री-स्टैम्प / री-इशू करना चाहते हैं?`)) return;
   return window.signAndIssueCert(certDbId, studentId, fee);
@@ -4987,8 +5030,8 @@ async function updateCertPreview(targetStudentId) {
     const cName = String(c.name || '').toUpperCase().trim();
     return (cCode && cCode === target) || (cName && cName === target) || (cCode && target.includes(cCode)) || (cName && target.includes(cName));
   });
-  const singleFee = foundCourse ? (foundCourse.single_fee_rupees !== undefined ? foundCourse.single_fee_rupees : Math.round((foundCourse.single_fee_paise || 20000)/100)) : 200;
-  const semFee = foundCourse ? (foundCourse.semester_fee_rupees !== undefined ? foundCourse.semester_fee_rupees : Math.round((foundCourse.semester_fee_paise || 60000)/100)) : 600;
+  const singleFee = foundCourse ? (foundCourse.single_fee_rupees !== undefined ? foundCourse.single_fee_rupees : Math.round((foundCourse.single_fee_paise || 20000) / 100)) : 200;
+  const semFee = foundCourse ? (foundCourse.semester_fee_rupees !== undefined ? foundCourse.semester_fee_rupees : Math.round((foundCourse.semester_fee_paise || 60000) / 100)) : 600;
   const currentFee = isSemester ? semFee : singleFee;
 
   // Check Dual-Approval Status from backend
@@ -4996,7 +5039,7 @@ async function updateCertPreview(targetStudentId) {
   try {
     const stRes = await api(`/api/centre/approvals-status?student_id=${studentId}`);
     if (stRes && stRes.certificate) certItem = stRes.certificate;
-  } catch (_) {}
+  } catch (_) { }
 
   const certDbId = certItem ? certItem.id : studentId;
   const isIssued = Boolean(
@@ -5142,25 +5185,27 @@ async function updateCertPreview(targetStudentId) {
       <button type="button" class="btn sm" style="background:#047857; color:#fff;" onclick="window.print()">💾 Save as PDF</button>
     </div>
     ${window.OfficialTemplates ? window.OfficialTemplates.renderCertificateHtml({
-      student: { id: studentId, name, father_name: father, mother_name: mother, student_code: code, roll_no: code, course_name: course, photo_url: photo },
-      centre: currentCentre,
-      authorities: window._councilAuthorities,
-      certNo: (certItem && certItem.cert_no) || refNo,
-      issueDate: (certItem && (certItem.issue_date || certItem.issued_at)) || issueDate,
-      duration: (certItem && certItem.duration) || (isSemester ? '6 Months' : '1 Year'),
-      header_type: certFormat === 'council' ? 'council' : (certFormat === 'dual' ? 'dual' : (certFormat === 'institute' ? 'centre' : (certItem?.header_type || 'council'))),
-      format: certFormat,
-      header_title: certItem?.header_title,
-      header_hindi: certItem?.header_hindi,
-      header_subtitle: certItem?.header_subtitle,
-      scheme: certItem?.scheme || (isSemester ? 'single_semester' : 'annual'),
-      centre_name: certItem?.centre_name || (currentCentre ? currentCentre.name : ''),
-      centre_name_hi: certItem?.centre_name_hi || (currentCentre ? currentCentre.name_hi : ''),
-      council_address: certItem?.council_address,
-      centre_address: certItem?.centre_address || (currentCentre ? currentCentre.address : ''),
-      grade: certItem?.grade || 'A+',
-      term: certItem?.term || certTerm
-    }) : '<p>Loading Certificate Template...</p>'}
+    student: { id: studentId, name, father_name: father, mother_name: mother, student_code: code, roll_no: code, course_name: course, photo_url: photo },
+    centre: currentCentre,
+    authorities: window._councilAuthorities,
+    certNo: (certItem && certItem.cert_no) || refNo,
+    issueDate: (certItem && (certItem.issue_date || certItem.issued_at)) || issueDate,
+    duration: (certItem && certItem.duration) || (isSemester ? '6 Months' : '1 Year'),
+    header_type: certFormat === 'council' ? 'council' : (certFormat === 'dual' ? 'dual' : (certFormat === 'institute' ? 'centre' : (certItem?.header_type || 'council'))),
+    format: certFormat,
+    header_title: certItem?.header_title,
+    header_hindi: certItem?.header_hindi,
+    header_subtitle: certItem?.header_subtitle,
+    scheme: certItem?.scheme || (isSemester ? 'single_semester' : 'annual'),
+    centre_name: certItem?.centre_name || (currentCentre ? currentCentre.name : ''),
+    centre_name_hi: certItem?.centre_name_hi || (currentCentre ? currentCentre.name_hi : ''),
+    council_address: certItem?.council_address,
+    centre_address: certItem?.centre_address || (currentCentre ? currentCentre.address : ''),
+    grade: certItem?.grade || 'A+',
+    year1_grade: certItem?.year1_grade || '',
+    year2_grade: certItem?.year2_grade || '',
+    term: certItem?.term || certTerm
+  }) : '<p>Loading Certificate Template...</p>'}
   `;
 }
 // Marksheet Preview
@@ -5548,7 +5593,7 @@ function getCourseCurriculumSubjects(courseNameOrCode, evalPattern, termName) {
   if (foundCourse && foundCourse.curriculum) {
     let curr = foundCourse.curriculum;
     if (typeof curr === 'string') {
-      try { curr = JSON.parse(curr); } catch(e) { curr = null; }
+      try { curr = JSON.parse(curr); } catch (e) { curr = null; }
     }
     if (curr && typeof curr === 'object') {
       const patObj = curr[pattern];
@@ -5602,7 +5647,7 @@ function getCourseCurriculumSubjects(courseNameOrCode, evalPattern, termName) {
   if (foundCourse && foundCourse.subjects) {
     let subList = foundCourse.subjects;
     if (typeof subList === 'string') {
-      try { subList = JSON.parse(subList); } catch(e) { subList = []; }
+      try { subList = JSON.parse(subList); } catch (e) { subList = []; }
     }
     if (Array.isArray(subList) && subList.length > 0) {
       let selectedSubs = subList;
@@ -5676,7 +5721,7 @@ function setMrkFormat(fmt) {
   updateMrkPreview();
 }
 
-window.signAndIssueMrk = async function(mrkDbId, studentId, feeAmount) {
+window.signAndIssueMrk = async function (mrkDbId, studentId, feeAmount) {
   const sel = $('#mrkStudentSelect');
   const opt = sel ? sel.selectedOptions[0] : null;
   const stu = (window._currentStudents || []).find(s => s.id == studentId) || {};
@@ -5714,7 +5759,7 @@ window.signAndIssueMrk = async function(mrkDbId, studentId, feeAmount) {
       try {
         const saved = localStorage.getItem('pesc_custom_marks_' + termKey);
         if (saved) subjectsToPass = JSON.parse(saved);
-      } catch (_) {}
+      } catch (_) { }
     }
     if (!subjectsToPass || !subjectsToPass.length) {
       subjectsToPass = getCourseCurriculumSubjects(stu.course, isSemesterMode ? 'semester' : 'yearly', chosenTerm);
@@ -5722,9 +5767,9 @@ window.signAndIssueMrk = async function(mrkDbId, studentId, feeAmount) {
 
     const res = await api(`/api/centre/marksheets/${targetId}/sign-issue`, {
       method: 'POST',
-      body: { 
-        fee: fee, 
-        student_id: studentId, 
+      body: {
+        fee: fee,
+        student_id: studentId,
         header_type: chosenMrkHeader,
         term: chosenTerm,
         evaluation_type: isSemesterMode ? 'semester' : 'annual',
@@ -5758,7 +5803,7 @@ window.signAndIssueMrk = async function(mrkDbId, studentId, feeAmount) {
   }
 };
 
-window.reissueMrk = async function(mrkDbId, studentId, feeAmount) {
+window.reissueMrk = async function (mrkDbId, studentId, feeAmount) {
   const fee = (feeAmount !== undefined && feeAmount !== null && !isNaN(+feeAmount)) ? +feeAmount : 100;
   if (!confirm(`क्या आप पुनः ₹${fee} वॉलेट से काटकर अंकतालिका को री-स्टैम्प / री-इशू करना चाहते हैं?`)) return;
   return window.signAndIssueMrk(mrkDbId, studentId, fee);
@@ -5852,8 +5897,8 @@ async function updateMrkPreview(targetStudentId) {
     const cName = String(c.name || '').toUpperCase().trim();
     return (cCode && cCode === target) || (cName && cName === target) || (cCode && target.includes(cCode)) || (cName && target.includes(cName));
   });
-  const singleFee = foundCourse ? (foundCourse.single_fee_rupees !== undefined ? foundCourse.single_fee_rupees : Math.round((foundCourse.single_fee_paise || 10000)/100)) : 100;
-  const semFee = foundCourse ? (foundCourse.semester_fee_rupees !== undefined ? foundCourse.semester_fee_rupees : Math.round((foundCourse.semester_fee_paise || 20000)/100)) : 200;
+  const singleFee = foundCourse ? (foundCourse.single_fee_rupees !== undefined ? foundCourse.single_fee_rupees : Math.round((foundCourse.single_fee_paise || 10000) / 100)) : 100;
+  const semFee = foundCourse ? (foundCourse.semester_fee_rupees !== undefined ? foundCourse.semester_fee_rupees : Math.round((foundCourse.semester_fee_paise || 20000) / 100)) : 200;
   const currentFee = isSemester ? semFee : singleFee;
 
   const printWrap = $('#mrkPrintActionWrap');
@@ -5987,7 +6032,7 @@ async function updateMrkPreview(targetStudentId) {
   if (mrkItem && mrkItem.subjects) {
     try {
       customSubjects = typeof mrkItem.subjects === 'string' ? JSON.parse(mrkItem.subjects) : mrkItem.subjects;
-    } catch (_) {}
+    } catch (_) { }
   }
   if (!customSubjects && window._customMarksheetData && window._customMarksheetData[termKey]) {
     customSubjects = window._customMarksheetData[termKey];
@@ -5996,7 +6041,7 @@ async function updateMrkPreview(targetStudentId) {
     try {
       const saved = localStorage.getItem('pesc_custom_marks_' + termKey);
       if (saved) customSubjects = JSON.parse(saved);
-    } catch (_) {}
+    } catch (_) { }
   }
   if (!customSubjects || !customSubjects.length) {
     customSubjects = getCourseCurriculumSubjects(candidateCourse, isSemester ? 'semester' : 'yearly', mrkTerm);
@@ -6152,13 +6197,13 @@ async function updateSemCertPreview() {
 
   $('#semCertPreview').innerHTML = `
     ${renderOfficialCouncilHeader({
-      studentCode: code,
-      rollNo: code,
-      refNo: refNo,
-      issueDate: issueDate,
-      issuePlace: cAddress || 'Regional Council Office, Shahgarh, Azamgarh UP',
-      headOffice: 'Shahgarh, Azamgarh UP 276001'
-    })}
+    studentCode: code,
+    rollNo: code,
+    refNo: refNo,
+    issueDate: issueDate,
+    issuePlace: cAddress || 'Regional Council Office, Shahgarh, Azamgarh UP',
+    headOffice: 'Shahgarh, Azamgarh UP 276001'
+  })}
 
     <!-- Top Section: QR Code on Left, Ribbon in Center, Student Photo on Right -->
     <div style="display:flex; align-items:center; justify-content:space-between; margin:10px 0 16px; gap:12px;">
@@ -6203,15 +6248,15 @@ async function updateSemCertPreview() {
     </div>
 
     ${renderOfficialCouncilFooter({
-      authorities: window._councilAuthorities,
-      directorName: directorName,
-      centreCode: cCode,
-      format: 'council'
-    })}
+    authorities: window._councilAuthorities,
+    directorName: directorName,
+    centreCode: cCode,
+    format: 'council'
+  })}
   `;
 }
 
-window.signAndIssueSemCert = async function(studentId, customFee) {
+window.signAndIssueSemCert = async function (studentId, customFee) {
   try {
     const semFee = Number(customFee) || 250;
     const w = await api('/api/centre/wallet').catch(() => ({ balance: 5000 }));
@@ -6251,7 +6296,7 @@ window.signAndIssueSemCert = async function(studentId, customFee) {
 };
 
 // Global Handlers for Council Multi-Stage Dual Approval & Centre Issuance Strategy
-window.requestDualApproval = async function(studentId, type) {
+window.requestDualApproval = async function (studentId, type) {
   try {
     const res = await api('/api/centre/request-dual-approval', 'POST', { student_id: studentId, type: type });
     if (res && res.error) {
@@ -6268,7 +6313,7 @@ window.requestDualApproval = async function(studentId, type) {
 
 // End of issuance handlers
 
-window.showUploadStudentPhotoModal = function(studentId) {
+window.showUploadStudentPhotoModal = function (studentId) {
   const existing = document.getElementById('uploadStudentPhotoModal');
   if (existing) existing.remove();
 
@@ -6383,10 +6428,10 @@ function updateIdCardPreview() {
   const headerTitle = idCardStyle === 'council' ? 'PURVANCHAL EDUCATION &amp; SKILL COUNCIL' : esc(cName).toUpperCase();
 
   $('#idCardPreview').innerHTML = window.OfficialTemplates ? window.OfficialTemplates.renderStudentIdCardHtml({
-      student: { name, roll_no: code, student_code: code, course_name: course, father_name: father, mobile, photo_url: photo },
-      centre: currentCentre || { name: cName, centre_code: 'PESC00001' },
-      validUpto: 'SEP 2027'
-    }) : '<p>Loading ID Card...</p>';
+    student: { name, roll_no: code, student_code: code, course_name: course, father_name: father, mobile, photo_url: photo },
+    centre: currentCentre || { name: cName, centre_code: 'PESC00001' },
+    validUpto: 'SEP 2027'
+  }) : '<p>Loading ID Card...</p>';
 }
 async function quickViewStudent(id) {
   guard(async () => {
@@ -6399,7 +6444,7 @@ async function quickViewStudent(id) {
 // =========================================================================
 // FEES COLLECTION: DEPOSIT MODAL, RECEIPTS & PAYMENT LINKS
 // =========================================================================
-window.openDepositModal = function(studentId, studentName, pendingAmount) {
+window.openDepositModal = function (studentId, studentName, pendingAmount) {
   const existing = document.getElementById('feeDepositModal');
   if (existing) existing.remove();
 
@@ -6523,7 +6568,7 @@ window.openDepositModal = function(studentId, studentName, pendingAmount) {
   };
 };
 
-window.showReceiptModal = function(receiptData) {
+window.showReceiptModal = function (receiptData) {
   const existing = document.getElementById('receiptModal');
   if (existing) existing.remove();
 
@@ -6606,7 +6651,7 @@ window.showReceiptModal = function(receiptData) {
   };
 };
 
-window.showPaymentLink = function(studentName, pendingAmount) {
+window.showPaymentLink = function (studentName, pendingAmount) {
   const existing = document.getElementById('paymentLinkModal');
   if (existing) existing.remove();
 
@@ -6667,7 +6712,7 @@ window.showPaymentLink = function(studentName, pendingAmount) {
 };
 
 // Print / View Fee Receipt
-window.printReceipt = function(studentId) {
+window.printReceipt = function (studentId) {
   guard(async () => {
     const sData = await api('/api/centre/students');
     const students = sData.students || [];
@@ -6706,7 +6751,7 @@ async function saveCoursePrice(courseId) {
 }
 
 // Custom Showcase Courses Helpers
-window.renderCustomCoursesHtml = function(customCourses) {
+window.renderCustomCoursesHtml = function (customCourses) {
   if (!customCourses || !customCourses.length) {
     return `
       <div style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:10px; padding:28px 16px; text-align:center;">
@@ -6725,9 +6770,9 @@ window.renderCustomCoursesHtml = function(customCourses) {
   return `
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
       ${customCourses.map(co => {
-        const icon = co.icon || '🌟';
-        const fee = Number(co.fee_rupees || co.local_fee_rupees || 5000);
-        return `
+    const icon = co.icon || '🌟';
+    const fee = Number(co.fee_rupees || co.local_fee_rupees || 5000);
+    return `
           <div style="background:#ffffff; border:1.5px solid #d1fae5; border-radius:10px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,0.04); display:flex; flex-direction:column; justify-content:space-between;">
             <div>
               <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
@@ -6747,12 +6792,12 @@ window.renderCustomCoursesHtml = function(customCourses) {
             </div>
           </div>
         `;
-      }).join('')}
+  }).join('')}
     </div>
   `;
 };
 
-window.openAddCustomCourseModal = function(courseId) {
+window.openAddCustomCourseModal = function (courseId) {
   const modal = $('#customCourseModal');
   const title = $('#customCourseModalTitle');
   const idInput = $('#customCourseId');
@@ -6792,7 +6837,7 @@ window.openAddCustomCourseModal = function(courseId) {
   modal.style.display = 'flex';
 };
 
-window.saveCustomCourse = async function(e) {
+window.saveCustomCourse = async function (e) {
   if (e && e.preventDefault) e.preventDefault();
   const id = ($('#customCourseId') ? $('#customCourseId').value : '').trim();
   const code = ($('#customCourseCode') ? $('#customCourseCode').value : '').trim().toUpperCase();
@@ -6828,7 +6873,7 @@ window.saveCustomCourse = async function(e) {
   });
 };
 
-window.deleteCustomCourse = async function(courseId) {
+window.deleteCustomCourse = async function (courseId) {
   if (!confirm('Kya aap is course ko apni website showcase se hatana chahte hain?')) return;
   guard(async () => {
     const res = await api(`/api/centre/custom-courses/${encodeURIComponent(courseId)}`, {
@@ -6839,7 +6884,7 @@ window.deleteCustomCourse = async function(courseId) {
   });
 };
 
-window.showCentreCourseSubjects = function(courseId) {
+window.showCentreCourseSubjects = function (courseId) {
   const courses = window._currentCourses || [];
   const co = courses.find(x => x.id === courseId);
   if (!co) return;
@@ -6851,12 +6896,12 @@ window.showCentreCourseSubjects = function(courseId) {
 
   if (title) title.innerHTML = `📚 Syllabus: ${esc(co.name)} (${esc(co.code)})`;
 
-  const singleFee = co.single_fee_rupees || Math.round((co.single_fee_paise || 20000)/100);
-  const semFee = co.semester_fee_rupees || Math.round((co.semester_fee_paise || 60000)/100);
+  const singleFee = co.single_fee_rupees || Math.round((co.single_fee_paise || 20000) / 100);
+  const semFee = co.semester_fee_rupees || Math.round((co.semester_fee_paise || 60000) / 100);
 
   let curr = co.curriculum;
   if (typeof curr === 'string') {
-    try { curr = JSON.parse(curr); } catch(e) { curr = null; }
+    try { curr = JSON.parse(curr); } catch (e) { curr = null; }
   }
 
   function renderSubTable(list, heading, badgeColor) {
@@ -6880,7 +6925,7 @@ window.showCentreCourseSubjects = function(courseId) {
           <tbody>
             ${list.map((s, idx) => `
               <tr style="background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-                <td style="padding:6px 8px; border:1px solid #cbd5e1; font-family:monospace; font-weight:700; color:#0a2a5e;">${esc(s.code || `SUB${idx+1}`)}</td>
+                <td style="padding:6px 8px; border:1px solid #cbd5e1; font-family:monospace; font-weight:700; color:#0a2a5e;">${esc(s.code || `SUB${idx + 1}`)}</td>
                 <td style="padding:6px 8px; border:1px solid #cbd5e1; font-weight:700; color:#0f172a;">${esc(s.name || s)}</td>
                 <td style="padding:6px 8px; border:1px solid #cbd5e1; text-align:center;">${s.max_marks || 100}</td>
                 <td style="padding:6px 8px; border:1px solid #cbd5e1; text-align:center; color:#0369a1;">${s.theory || 70}</td>
@@ -6908,7 +6953,7 @@ window.showCentreCourseSubjects = function(courseId) {
     const sem1Subs = getCourseCurriculumSubjects(co.code || co.name, 'semester', 'Semester 1');
     const sem2Subs = getCourseCurriculumSubjects(co.code || co.name, 'semester', 'Semester 2');
     semesterHtml = renderSubTable(sem1Subs, '📚 Semester - 1 Curriculum (प्रथम सेमेस्टर)', '#0369a1') +
-                   renderSubTable(sem2Subs, '📚 Semester - 2 Curriculum (द्वितीय सेमेस्टर)', '#b45309');
+      renderSubTable(sem2Subs, '📚 Semester - 2 Curriculum (द्वितीय सेमेस्टर)', '#b45309');
   }
 
   content.innerHTML = `
@@ -6942,7 +6987,7 @@ window.showCentreCourseSubjects = function(courseId) {
     </div>
   `;
 
-  window.switchSyllabusView = function(view) {
+  window.switchSyllabusView = function (view) {
     const yV = $('#syllabusYearlyView');
     const sV = $('#syllabusSemesterView');
     const bY = $('#btnSyllabusYearly');
@@ -6963,15 +7008,15 @@ window.showCentreCourseSubjects = function(courseId) {
   modal.style.display = 'flex';
 };
 
-window.openAddCourseModal = function() {
+window.openAddCourseModal = function () {
   alert('🔒 सूचना: नए कोर्स जोड़ना केवल हेड ऑफिस एडमिन द्वारा ही अधिकृत है।');
 };
 
-window.openEditCourseModal = function() {
+window.openEditCourseModal = function () {
   alert('🔒 सूचना: कोर्स का नाम व काउंसिल फीस में परिवर्तन केवल हेड ऑफिस कर सकता है। आप कार्ड पर अपनी विद्यार्थी फीस (Institute Student Fee) एडिट करके सेव कर सकते हैं।');
 };
 
-window.deleteCourse = function() {
+window.deleteCourse = function () {
   alert('🔒 सूचना: हेड ऑफिस द्वारा अनुमोदित कोर्सेज को सेंटर से हटाया नहीं जा सकता।');
 };
 
@@ -7122,7 +7167,7 @@ async function initCentreHeader() {
       try {
         localStorage.removeItem('pesc_active_centre_slug');
         localStorage.removeItem('pesc_active_centre_id');
-      } catch (_) {}
+      } catch (_) { }
       currentSlug = '';
       currentCentre = null;
       window.refreshCentreWalletBadge(0);
@@ -7195,7 +7240,7 @@ async function initCentreHeader() {
       try {
         localStorage.setItem('pesc_active_centre_slug', activeCentre.slug);
         localStorage.setItem('pesc_active_centre_id', activeCentre.id);
-      } catch (_) {}
+      } catch (_) { }
       document.title = `${activeCentre.name} – Centre ERP Portal`;
       if ($('#headerCentreName')) $('#headerCentreName').textContent = activeCentre.name;
       if ($('#headerCentreCode')) $('#headerCentreCode').textContent = activeCentre.centre_code;
@@ -7238,7 +7283,7 @@ async function initCentreHeader() {
             try {
               localStorage.setItem('pesc_active_centre_slug', targetCentre.slug);
               localStorage.setItem('pesc_active_centre_id', targetCentre.id);
-            } catch (_) {}
+            } catch (_) { }
             toast('Switched to ' + targetCentre.name);
             window.location.reload();
           } catch (err) {
@@ -7330,7 +7375,7 @@ function showSwitchCentrePasswordModal(targetCentre, onCancel) {
         try {
           localStorage.setItem('pesc_active_centre_slug', res.centre.slug);
           if (res.centre.id) localStorage.setItem('pesc_active_centre_id', res.centre.id);
-        } catch (_) {}
+        } catch (_) { }
       }
       toast('✅ Password verified! Switched to ' + targetCentre.name);
       modal.remove();
@@ -7372,11 +7417,11 @@ function initSignOutButton() {
       e.preventDefault();
       try {
         await api('/api/auth/logout', { method: 'POST' });
-      } catch (_) {}
+      } catch (_) { }
       try {
         localStorage.removeItem('pesc_active_centre_slug');
         localStorage.removeItem('pesc_active_centre_id');
-      } catch (_) {}
+      } catch (_) { }
       toast('Signed out successfully');
       setTimeout(() => { window.location.href = '/portal'; }, 400);
     };
@@ -7470,7 +7515,7 @@ function initAuthForms() {
           try {
             localStorage.setItem('pesc_active_centre_slug', currentSlug);
             if (loginRes.user.centre_id) localStorage.setItem('pesc_active_centre_id', loginRes.user.centre_id);
-          } catch (_) {}
+          } catch (_) { }
         }
 
         notice.innerHTML = `<div style="background:#dcfce7; color:#15803d; padding:10px; border-radius:8px; font-weight:700; text-align:center;">✓ Centre Login successful! Opening ERP Portal…</div>`;
@@ -7646,7 +7691,7 @@ guard(async () => {
         try {
           localStorage.removeItem('pesc_active_centre_slug');
           localStorage.removeItem('pesc_active_centre_id');
-        } catch (_) {}
+        } catch (_) { }
         showCentreAuthScreen();
         return;
       }
@@ -7657,7 +7702,7 @@ guard(async () => {
       try {
         localStorage.setItem('pesc_active_centre_slug', currentSlug);
         if (meRes.user.centre_id) localStorage.setItem('pesc_active_centre_id', meRes.user.centre_id);
-      } catch (_) {}
+      } catch (_) { }
     }
 
     // Authenticated user exists -> open ERP layout
@@ -7680,7 +7725,7 @@ guard(async () => {
 window._customMarksheetData = {};
 
 // Centre Marksheet & Marks Editor Modal (Seals & Signatures Permanently Locked)
-window.openCentreEditMrkModal = function(mrkId, studentId) {
+window.openCentreEditMrkModal = function (mrkId, studentId) {
   try {
     const existing = document.getElementById('centreEditMarksheetModal');
     if (existing) existing.remove();
@@ -7768,22 +7813,22 @@ window.openCentreEditMrkModal = function(mrkId, studentId) {
       try {
         const saved = localStorage.getItem('pesc_custom_marks_' + termKey);
         if (saved) subs = JSON.parse(saved);
-      } catch (_) {}
+      } catch (_) { }
     }
     if (!subs.length && typeof getCourseCurriculumSubjects === 'function') {
       subs = getCourseCurriculumSubjects(courseName, isSemester ? 'semester' : 'yearly', term);
     }
 
     let normalizedSubs = (Array.isArray(subs) && subs.length ? subs : []).map((sub, idx) => {
-      if (!sub) return { code: `SUB0${idx+1}`, name: `Subject ${idx+1}`, max_theory: 50, obt_theory: 40, max_practical: 50, obt_practical: 40 };
-      if (typeof sub === 'string') return { code: `SUB0${idx+1}`, name: sub, max_theory: 50, obt_theory: 40, max_practical: 50, obt_practical: 40 };
+      if (!sub) return { code: `SUB0${idx + 1}`, name: `Subject ${idx + 1}`, max_theory: 50, obt_theory: 40, max_practical: 50, obt_practical: 40 };
+      if (typeof sub === 'string') return { code: `SUB0${idx + 1}`, name: sub, max_theory: 50, obt_theory: 40, max_practical: 50, obt_practical: 40 };
       return {
-        code: sub.code || `SUB0${idx+1}`,
-        name: sub.name || `Subject ${idx+1}`,
-        max_theory: sub.max_theory !== undefined ? sub.max_theory : (sub.max ? Math.round(sub.max*0.5) : 50),
-        obt_theory: sub.obt_theory !== undefined ? sub.obt_theory : (sub.obt ? Math.round(sub.obt*0.5) : 38),
-        max_practical: sub.max_practical !== undefined ? sub.max_practical : (sub.max ? Math.round(sub.max*0.5) : 50),
-        obt_practical: sub.obt_practical !== undefined ? sub.obt_practical : (sub.obt ? Math.round(sub.obt*0.5) : 40)
+        code: sub.code || `SUB0${idx + 1}`,
+        name: sub.name || `Subject ${idx + 1}`,
+        max_theory: sub.max_theory !== undefined ? sub.max_theory : (sub.max ? Math.round(sub.max * 0.5) : 50),
+        obt_theory: sub.obt_theory !== undefined ? sub.obt_theory : (sub.obt ? Math.round(sub.obt * 0.5) : 38),
+        max_practical: sub.max_practical !== undefined ? sub.max_practical : (sub.max ? Math.round(sub.max * 0.5) : 50),
+        obt_practical: sub.obt_practical !== undefined ? sub.obt_practical : (sub.obt ? Math.round(sub.obt * 0.5) : 40)
       };
     });
     if (!normalizedSubs.length) {
@@ -7833,6 +7878,9 @@ window.openCentreEditMrkModal = function(mrkId, studentId) {
                 <label style="font-size:0.82rem; font-weight:700;">Examination Scheme (परीक्षा योजना / प्रकार) *</label>
                 <select name="scheme" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
                   <option value="annual" ${m.scheme === 'annual' || (!m.scheme && evaluationType !== 'semester') ? 'selected' : ''}>Annual Scheme (Singhal / वार्षिक)</option>
+                  <option value="1_year" ${m.scheme === '1_year' ? 'selected' : ''}>1 Year (प्रथम वर्ष)</option>
+                  <option value="2_year" ${m.scheme === '2_year' ? 'selected' : ''}>2 Year (द्वितीय वर्ष)</option>
+                  <option value="combined_2year" ${m.scheme === 'combined_2year' ? 'selected' : ''}>1 Year &amp; 2 Year Combined</option>
                   <option value="single_semester" ${m.scheme === 'single_semester' || (!m.scheme && evaluationType === 'semester') ? 'selected' : ''}>Single Semester (एकल सेमेस्टर)</option>
                   <option value="double_semester" ${m.scheme === 'double_semester' ? 'selected' : ''}>Double Semester (दोहरा सेमेस्टर)</option>
                 </select>
@@ -7944,12 +7992,12 @@ window.openCentreEditMrkModal = function(mrkId, studentId) {
               <tbody id="centreMrkEditSubsBody">
                 ${normalizedSubs.map((sub, idx) => `
                   <tr style="border-bottom:1px solid #e2e8f0;">
-                    <td style="padding:4px; border:1px solid #cbd5e1;"><input class="sub-code" value="${safeEsc(sub.code || `SUB0${idx+1}`)}" style="width:100%; padding:4px; font-family:monospace; border:1px solid #cbd5e1; border-radius:4px; text-align:center;"></td>
-                    <td style="padding:4px; border:1px solid #cbd5e1;"><input class="sub-name" value="${safeEsc(sub.name || `Subject ${idx+1}`)}" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px;"></td>
-                    <td style="padding:4px; border:1px solid #cbd5e1;"><input type="number" class="sub-th-max" value="${sub.max_theory !== undefined ? sub.max_theory : (sub.max ? Math.round(sub.max*0.5) : 50)}" style="width:100%; padding:4px; text-align:center; border:1px solid #cbd5e1; border-radius:4px;"></td>
-                    <td style="padding:4px; border:1px solid #cbd5e1;"><input type="number" class="sub-th-obt" value="${sub.obt_theory !== undefined ? sub.obt_theory : (sub.obt ? Math.round(sub.obt*0.5) : 38)}" style="width:100%; padding:4px; text-align:center; font-weight:700; border:1px solid #cbd5e1; border-radius:4px;"></td>
-                    <td style="padding:4px; border:1px solid #cbd5e1;"><input type="number" class="sub-pr-max" value="${sub.max_practical !== undefined ? sub.max_practical : (sub.max ? Math.round(sub.max*0.5) : 50)}" style="width:100%; padding:4px; text-align:center; border:1px solid #cbd5e1; border-radius:4px;"></td>
-                    <td style="padding:4px; border:1px solid #cbd5e1;"><input type="number" class="sub-pr-obt" value="${sub.obt_practical !== undefined ? sub.obt_practical : (sub.obt ? Math.round(sub.obt*0.5) : 40)}" style="width:100%; padding:4px; text-align:center; font-weight:700; border:1px solid #cbd5e1; border-radius:4px;"></td>
+                    <td style="padding:4px; border:1px solid #cbd5e1;"><input class="sub-code" value="${safeEsc(sub.code || `SUB0${idx + 1}`)}" style="width:100%; padding:4px; font-family:monospace; border:1px solid #cbd5e1; border-radius:4px; text-align:center;"></td>
+                    <td style="padding:4px; border:1px solid #cbd5e1;"><input class="sub-name" value="${safeEsc(sub.name || `Subject ${idx + 1}`)}" style="width:100%; padding:4px; border:1px solid #cbd5e1; border-radius:4px;"></td>
+                    <td style="padding:4px; border:1px solid #cbd5e1;"><input type="number" class="sub-th-max" value="${sub.max_theory !== undefined ? sub.max_theory : (sub.max ? Math.round(sub.max * 0.5) : 50)}" style="width:100%; padding:4px; text-align:center; border:1px solid #cbd5e1; border-radius:4px;"></td>
+                    <td style="padding:4px; border:1px solid #cbd5e1;"><input type="number" class="sub-th-obt" value="${sub.obt_theory !== undefined ? sub.obt_theory : (sub.obt ? Math.round(sub.obt * 0.5) : 38)}" style="width:100%; padding:4px; text-align:center; font-weight:700; border:1px solid #cbd5e1; border-radius:4px;"></td>
+                    <td style="padding:4px; border:1px solid #cbd5e1;"><input type="number" class="sub-pr-max" value="${sub.max_practical !== undefined ? sub.max_practical : (sub.max ? Math.round(sub.max * 0.5) : 50)}" style="width:100%; padding:4px; text-align:center; border:1px solid #cbd5e1; border-radius:4px;"></td>
+                    <td style="padding:4px; border:1px solid #cbd5e1;"><input type="number" class="sub-pr-obt" value="${sub.obt_practical !== undefined ? sub.obt_practical : (sub.obt ? Math.round(sub.obt * 0.5) : 40)}" style="width:100%; padding:4px; text-align:center; font-weight:700; border:1px solid #cbd5e1; border-radius:4px;"></td>
                     <td style="padding:4px; border:1px solid #cbd5e1; text-align:center;">
                       <button type="button" class="btn danger sm btn-del-sub" style="padding:3px 8px; font-size:0.75rem; border:none; cursor:pointer;" title="Delete Subject">🗑️</button>
                     </td>
@@ -7960,14 +8008,6 @@ window.openCentreEditMrkModal = function(mrkId, studentId) {
           </div>
 
           <!-- Calculated Summary Box -->
-          <div style="background:#f8fafc; border:1.5px solid #059669; border-radius:8px; padding:10px 16px; margin-bottom:18px; display:flex; justify-content:space-around; align-items:center; font-size:0.92rem; font-weight:800;">
-            <div>Grand Max: <span id="lblCentreGrandMax" style="color:#0f172a;">--</span></div>
-            <div>Grand Obt: <span id="lblCentreGrandObt" style="color:#0284c7;">--</span></div>
-            <div>Percentage: <span id="lblCentrePct" style="color:#16a34a;">--%</span></div>
-            <div>Grade: <span id="lblCentreGrade" style="color:#7c3aed;">--</span></div>
-          </div>
-
-          <div style="display:flex; justify-content:flex-end; gap:10px;">
             <button type="button" class="btn alt" onclick="document.getElementById('centreEditMarksheetModal').remove()">Cancel</button>
             <button type="submit" class="btn gold" style="font-weight:800; padding:10px 24px;">💾 Save Changes &amp; Update Marksheet</button>
           </div>
@@ -8068,6 +8108,8 @@ window.openCentreEditMrkModal = function(mrkId, studentId) {
         header_hindi: fd.get('header_hindi'),
         header_subtitle: fd.get('header_subtitle'),
         scheme: fd.get('scheme'),
+        year1_grade: fd.get('year1_grade') || '',
+        year2_grade: fd.get('year2_grade') || '',
         centre_name: fd.get('centre_name'),
         centre_name_hi: fd.get('centre_name_hi'),
         council_address: fd.get('council_address'),
@@ -8102,8 +8144,8 @@ window.openCentreEditMrkModal = function(mrkId, studentId) {
 
         const updatedMrk = (res && res.marksheet) ? { ...res.marksheet, subjects: subsPayload } : { id: targetId, student_id: sId, ...payload };
         window._centreMarksheets = window._centreMarksheets || [];
-        const mIdx = window._centreMarksheets.findIndex(item => 
-          Number(item.id) === Number(updatedMrk.id) || 
+        const mIdx = window._centreMarksheets.findIndex(item =>
+          Number(item.id) === Number(updatedMrk.id) ||
           (Number(item.student_id) === sId && String(item.term || '').toLowerCase() === String(payload.term || '').toLowerCase())
         );
         if (mIdx >= 0) window._centreMarksheets[mIdx] = { ...window._centreMarksheets[mIdx], ...updatedMrk };
@@ -8144,7 +8186,7 @@ window.openCentreEditMrkModal = function(mrkId, studentId) {
         try {
           localStorage.setItem('pesc_custom_marks_' + termKey, JSON.stringify(subsPayload));
           localStorage.setItem('pesc_custom_marks_' + sId, JSON.stringify(subsPayload));
-        } catch (_) {}
+        } catch (_) { }
 
         if (typeof toast === 'function') toast('Marksheet particulars and marks updated successfully!');
         else alert('✅ Marksheet particulars and marks updated successfully!');
@@ -8162,7 +8204,7 @@ window.openCentreEditMrkModal = function(mrkId, studentId) {
 };
 
 // Centre Certificate Editor Modal (Seals & Signatures Permanently Locked)
-window.openCentreEditCertModal = function(certId, studentId) {
+window.openCentreEditCertModal = function (certId, studentId) {
   try {
     const existing = document.getElementById('centreEditCertModal');
     if (existing) existing.remove();
@@ -8263,9 +8305,20 @@ window.openCentreEditCertModal = function(certId, studentId) {
                 <label style="font-size:0.82rem; font-weight:700;">Examination Scheme (परीक्षा योजना / प्रकार) *</label>
                 <select name="scheme" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
                   <option value="annual" ${c.scheme === 'annual' || (!c.scheme && term && !term.toLowerCase().includes('semester')) ? 'selected' : ''}>Annual Scheme (Singhal / वार्षिक)</option>
+                  <option value="1_year" ${c.scheme === '1_year' ? 'selected' : ''}>1 Year (प्रथम वर्ष)</option>
+                  <option value="2_year" ${c.scheme === '2_year' ? 'selected' : ''}>2 Year (द्वितीय वर्ष)</option>
+                  <option value="combined_2year" ${c.scheme === 'combined_2year' ? 'selected' : ''}>1 Year &amp; 2 Year Combined (Single Cert + Both Grades)</option>
                   <option value="single_semester" ${c.scheme === 'single_semester' || (!c.scheme && term && term.toLowerCase().includes('semester')) ? 'selected' : ''}>Single Semester (एकल सेमेस्टर)</option>
                   <option value="double_semester" ${c.scheme === 'double_semester' ? 'selected' : ''}>Double Semester (दोहरा सेमेस्टर)</option>
                 </select>
+              </div>
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">1st Year Grade (if 2-Year Course)</label>
+                <input name="year1_grade" value="${safeEsc(c.year1_grade || '')}" placeholder="e.g. A" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
+              </div>
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">2nd Year Grade (if 2-Year Course)</label>
+                <input name="year2_grade" value="${safeEsc(c.year2_grade || '')}" placeholder="e.g. A+" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
               </div>
               <div>
                 <label style="font-size:0.82rem; font-weight:700;">Main Header Title (मुख्य नाम) *</label>
@@ -8367,6 +8420,8 @@ window.openCentreEditCertModal = function(certId, studentId) {
         header_hindi: fd.get('header_hindi'),
         header_subtitle: fd.get('header_subtitle'),
         scheme: fd.get('scheme'),
+        year1_grade: fd.get('year1_grade') || '',
+        year2_grade: fd.get('year2_grade') || '',
         centre_name: fd.get('centre_name'),
         centre_name_hi: fd.get('centre_name_hi'),
         council_address: fd.get('council_address'),

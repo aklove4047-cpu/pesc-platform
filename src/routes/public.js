@@ -356,4 +356,32 @@ router.get('/authorities', (req, res) => {
   });
 });
 
+// Public Custom Pages (Council or Centre)
+router.get('/pages', (req, res) => {
+  const scope = req.query.centre_id ? 'centre' : 'council';
+  const cid = req.query.centre_id ? +req.query.centre_id : null;
+  const pages = cid
+    ? db.prepare("SELECT id, slug, title, content_html, show_in_nav, created_at FROM custom_pages WHERE scope='centre' AND centre_id=? ORDER BY id DESC").all(cid)
+    : db.prepare("SELECT id, slug, title, content_html, show_in_nav, created_at FROM custom_pages WHERE scope='council' ORDER BY id DESC").all();
+  res.json({ pages });
+});
+
+router.get('/pages/:slug', (req, res) => {
+  const cid = req.query.centre_id ? +req.query.centre_id : null;
+  const page = cid
+    ? db.prepare("SELECT * FROM custom_pages WHERE scope='centre' AND centre_id=? AND slug=?").get(cid, req.params.slug)
+    : db.prepare("SELECT * FROM custom_pages WHERE scope='council' AND slug=?").get(req.params.slug);
+  if (!page) throw new HttpError(404, 'Page not found');
+  res.json({ page });
+});
+
+// Public Gallery (Council or Centre)
+router.get('/gallery', (req, res) => {
+  const cid = req.query.centre_id ? +req.query.centre_id : null;
+  const items = cid
+    ? db.prepare("SELECT id, title, image_url, category, created_at FROM gallery_items WHERE scope='centre' AND centre_id=? ORDER BY id DESC LIMIT 100").all(cid)
+    : db.prepare("SELECT id, title, image_url, category, created_at FROM gallery_items WHERE scope='council' ORDER BY id DESC LIMIT 100").all();
+  res.json({ items });
+});
+
 module.exports = router;

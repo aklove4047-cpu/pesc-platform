@@ -4209,6 +4209,47 @@ const views = {
         alert('✅ वेबसाइट कस्टमाइज़ेशन सेव हो गया!\n\nअब आपकी सेंटर वेबसाइट (' + liveSiteUrl + ') पर नया लुक, थीम कलर और बैनर लाइव हो चुका है।');
       });
     };
+
+    // Centre Photo Gallery Manager
+    const galCard = document.createElement('div');
+    galCard.className = 'card';
+    galCard.style.cssText = 'margin-top:20px; padding:18px;';
+    galCard.innerHTML = `
+      <h3 style="margin-bottom:8px;">🖼️ Centre Photo Gallery (सेंटर फोटो गैलरी)</h3>
+      <form id="centreGalleryForm" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input name="title" required placeholder="Photo Title" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; flex:1; min-width:160px;">
+        <input name="image_url" id="centreGalUrl" required placeholder="Image URL or upload" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; flex:1.4; min-width:200px;">
+        <input type="file" id="centreGalFile" accept="image/*" style="font-size:0.8rem;">
+        <button class="btn gold" type="submit">+ Add Photo</button>
+      </form>
+      <div id="centreGalleryAdminList" style="margin-top:12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px;"></div>
+    `;
+    V.appendChild(galCard);
+
+    const loadCentreGal = async () => {
+      const gRes = await api('/api/centre/gallery').catch(() => ({ items: [] }));
+      const el = $('#centreGalleryAdminList');
+      if (el) el.innerHTML = (gRes.items || []).map(it => `
+        <div style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;font-size:0.8rem;">
+          <img src="${safeEsc(it.image_url)}" style="width:100%;height:95px;object-fit:cover;display:block;">
+          <div style="padding:6px;display:flex;justify-content:space-between;align-items:center;">
+            <span>${safeEsc(it.title)}</span>
+            <button type="button" class="btn sm red" onclick="api('/api/centre/gallery/${it.id}',{method:'DELETE'}).then(()=>switchModule('website'))">×</button>
+          </div>
+        </div>`).join('') || '<p class="muted">No gallery photos added yet.</p>';
+    };
+    loadCentreGal();
+
+    $('#centreGalFile').onchange = async (e) => {
+      if (e.target.files[0]) $('#centreGalUrl').value = await imgToBase64(e.target.files[0]);
+    };
+    $('#centreGalleryForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await api('/api/centre/gallery', { method: 'POST', body: form(e.target) });
+      e.target.reset();
+      toast('Centre gallery photo added!');
+      loadCentreGal();
+    };
   }
 };
 
@@ -5159,6 +5200,8 @@ async function updateCertPreview(targetStudentId) {
       council_address: certItem?.council_address,
       centre_address: certItem?.centre_address || (currentCentre ? currentCentre.address : ''),
       grade: certItem?.grade || 'A+',
+      year1_grade: certItem?.year1_grade || '',
+      year2_grade: certItem?.year2_grade || '',
       term: certItem?.term || certTerm
     }) : '<p>Loading Certificate Template...</p>'}
   `;
@@ -7833,6 +7876,9 @@ window.openCentreEditMrkModal = function(mrkId, studentId) {
                 <label style="font-size:0.82rem; font-weight:700;">Examination Scheme (परीक्षा योजना / प्रकार) *</label>
                 <select name="scheme" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
                   <option value="annual" ${m.scheme === 'annual' || (!m.scheme && evaluationType !== 'semester') ? 'selected' : ''}>Annual Scheme (Singhal / वार्षिक)</option>
+                  <option value="1_year" ${m.scheme === '1_year' ? 'selected' : ''}>1 Year (प्रथम वर्ष)</option>
+                  <option value="2_year" ${m.scheme === '2_year' ? 'selected' : ''}>2 Year (द्वितीय वर्ष)</option>
+                  <option value="combined_2year" ${m.scheme === 'combined_2year' ? 'selected' : ''}>1 Year &amp; 2 Year Combined</option>
                   <option value="single_semester" ${m.scheme === 'single_semester' || (!m.scheme && evaluationType === 'semester') ? 'selected' : ''}>Single Semester (एकल सेमेस्टर)</option>
                   <option value="double_semester" ${m.scheme === 'double_semester' ? 'selected' : ''}>Double Semester (दोहरा सेमेस्टर)</option>
                 </select>
@@ -7960,14 +8006,6 @@ window.openCentreEditMrkModal = function(mrkId, studentId) {
           </div>
 
           <!-- Calculated Summary Box -->
-          <div style="background:#f8fafc; border:1.5px solid #059669; border-radius:8px; padding:10px 16px; margin-bottom:18px; display:flex; justify-content:space-around; align-items:center; font-size:0.92rem; font-weight:800;">
-            <div>Grand Max: <span id="lblCentreGrandMax" style="color:#0f172a;">--</span></div>
-            <div>Grand Obt: <span id="lblCentreGrandObt" style="color:#0284c7;">--</span></div>
-            <div>Percentage: <span id="lblCentrePct" style="color:#16a34a;">--%</span></div>
-            <div>Grade: <span id="lblCentreGrade" style="color:#7c3aed;">--</span></div>
-          </div>
-
-          <div style="display:flex; justify-content:flex-end; gap:10px;">
             <button type="button" class="btn alt" onclick="document.getElementById('centreEditMarksheetModal').remove()">Cancel</button>
             <button type="submit" class="btn gold" style="font-weight:800; padding:10px 24px;">💾 Save Changes &amp; Update Marksheet</button>
           </div>
@@ -8068,6 +8106,8 @@ window.openCentreEditMrkModal = function(mrkId, studentId) {
         header_hindi: fd.get('header_hindi'),
         header_subtitle: fd.get('header_subtitle'),
         scheme: fd.get('scheme'),
+        year1_grade: fd.get('year1_grade') || '',
+        year2_grade: fd.get('year2_grade') || '',
         centre_name: fd.get('centre_name'),
         centre_name_hi: fd.get('centre_name_hi'),
         council_address: fd.get('council_address'),
@@ -8263,9 +8303,20 @@ window.openCentreEditCertModal = function(certId, studentId) {
                 <label style="font-size:0.82rem; font-weight:700;">Examination Scheme (परीक्षा योजना / प्रकार) *</label>
                 <select name="scheme" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
                   <option value="annual" ${c.scheme === 'annual' || (!c.scheme && term && !term.toLowerCase().includes('semester')) ? 'selected' : ''}>Annual Scheme (Singhal / वार्षिक)</option>
+                  <option value="1_year" ${c.scheme === '1_year' ? 'selected' : ''}>1 Year (प्रथम वर्ष)</option>
+                  <option value="2_year" ${c.scheme === '2_year' ? 'selected' : ''}>2 Year (द्वितीय वर्ष)</option>
+                  <option value="combined_2year" ${c.scheme === 'combined_2year' ? 'selected' : ''}>1 Year &amp; 2 Year Combined (Single Cert + Both Grades)</option>
                   <option value="single_semester" ${c.scheme === 'single_semester' || (!c.scheme && term && term.toLowerCase().includes('semester')) ? 'selected' : ''}>Single Semester (एकल सेमेस्टर)</option>
                   <option value="double_semester" ${c.scheme === 'double_semester' ? 'selected' : ''}>Double Semester (दोहरा सेमेस्टर)</option>
                 </select>
+              </div>
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">1st Year Grade (if 2-Year Course)</label>
+                <input name="year1_grade" value="${safeEsc(c.year1_grade || '')}" placeholder="e.g. A" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
+              </div>
+              <div>
+                <label style="font-size:0.82rem; font-weight:700;">2nd Year Grade (if 2-Year Course)</label>
+                <input name="year2_grade" value="${safeEsc(c.year2_grade || '')}" placeholder="e.g. A+" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
               </div>
               <div>
                 <label style="font-size:0.82rem; font-weight:700;">Main Header Title (मुख्य नाम) *</label>
@@ -8367,6 +8418,8 @@ window.openCentreEditCertModal = function(certId, studentId) {
         header_hindi: fd.get('header_hindi'),
         header_subtitle: fd.get('header_subtitle'),
         scheme: fd.get('scheme'),
+        year1_grade: fd.get('year1_grade') || '',
+        year2_grade: fd.get('year2_grade') || '',
         centre_name: fd.get('centre_name'),
         centre_name_hi: fd.get('centre_name_hi'),
         council_address: fd.get('council_address'),

@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>pescouncil.in – पूर्वांचल शिक्षा एवं कौशल परिषद (Official Portal)</title>
   <meta name="description" content="Purvanchal Education & Skill Council (PESC) - National Autonomous Council for Computer, IT & Vocational Skill Training. Online Verifiable Certificates, Student & Centre Verification.">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/logo_council.svg">
+  <meta property="og:title" content="Purvanchal Education & Skill Council (PESC)">
+  <meta property="og:description" content="Official Portal of Purvanchal Education & Skill Council — Courses, Centres, Verification & Certificates.">
+  <meta property="og:image" content="https://pescouncil.in/assets/img/logo_council.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "name": "Purvanchal Education and Skill Council (PESC)",
+    "url": "https://pescouncil.in",
+    "logo": "https://pescouncil.in/assets/img/logo_council.svg"
+  }
+  </script>
   <script>
     (function() {
       try {
@@ -668,6 +681,7 @@
 
       <!-- 4 Action Pill Buttons on Right -->
       <nav class="header-nav-actions">
+        <span id="councilCustomNav" style="display:inline-flex; gap:8px; flex-wrap:wrap;"></span>
         <a href="/admin" class="nav-pill-btn" title="Head Office Admin Panel">
           <span>🛡️</span> Admin
         </a>
@@ -786,6 +800,14 @@
       </div>
     </section>
 
+    <!-- Council Photo Gallery -->
+    <section class="section-block" id="gallery-section" style="margin-top:26px;">
+      <div class="section-head">
+        <h2>Council Photo Gallery <span>🖼️</span></h2>
+        <p>Events, Workshops &amp; Convocation Moments</p>
+      </div>
+      <div id="councilGalleryGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px;"></div>
+    </section>
   </main>
 
   <!-- Deep Blue Footer matching screenshot -->
@@ -1310,6 +1332,30 @@
       } catch (_) {}
     }
     window.addEventListener('DOMContentLoaded', loadSiteSettings);
+
+    async function loadCouncilPagesAndGallery() {
+      try {
+        const pRes = await fetch('/api/public/pages');
+        const pData = await pRes.json();
+        const nav = document.getElementById('councilCustomNav');
+        if (nav && Array.isArray(pData.pages)) {
+          nav.innerHTML = pData.pages.filter(p => p.show_in_nav).map(p =>
+            `<a href="/page/${encodeURIComponent(p.slug)}" class="nav-pill-btn">${p.title}</a>`
+          ).join('');
+        }
+      } catch (_) {}
+      try {
+        const gRes = await fetch('/api/public/gallery');
+        const gData = await gRes.json();
+        const grid = document.getElementById('councilGalleryGrid');
+        if (grid && Array.isArray(gData.items)) {
+          grid.innerHTML = gData.items.length
+            ? gData.items.map(g => `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.04);"><img src="${g.image_url}" alt="${g.title}" style="width:100%;height:160px;object-fit:cover;display:block;"><div style="padding:10px;font-weight:700;font-size:0.86rem;">${g.title}</div></div>`).join('')
+            : '<p style="color:#64748b;font-size:0.9rem;">No gallery photos uploaded yet.</p>';
+        }
+      } catch (_) {}
+    }
+    window.addEventListener('DOMContentLoaded', loadCouncilPagesAndGallery);
   </script>
 </body>
 </html>

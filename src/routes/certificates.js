@@ -54,11 +54,14 @@ router.get('/:id/pdf', requireAuth, h(async (req, res) => {
   doc.pipe(res);
   const W = doc.page.width, H = doc.page.height;
   const isSem = c.evaluation_type === 'semester';
-  const certTitle = isSem ? 'Certificate of Semester Completion' : 'Certificate of Course Completion';
+  const isCentreHdr = c.header_type === 'centre';
+  const certTitle = c.scheme === 'combined_2year'
+    ? 'Diploma Certificate (1 Year & 2 Year Combined)'
+    : (isSem ? 'Certificate of Semester Completion' : 'Certificate of Course Completion');
   const termDesc = isSem ? `has completed ${c.term || 'Semester'} for the course` : 'has completed the course';
   doc.rect(20, 20, W - 40, H - 40).lineWidth(4).stroke('#0a2a5e');
-  doc.fillColor('#0a48a3').fontSize(16).font('Helvetica-Bold').text('PURVANCHAL EDUCATION AND SKILL COUNCIL', 0, 32, { align: 'center' });
-  doc.fillColor('#047857').fontSize(13).font('Helvetica-Bold').text('PURVANCHAL EDUCATION AND SKILL COUNCIL', 0, 50, { align: 'center' });
+  doc.fillColor('#0a48a3').fontSize(16).font('Helvetica-Bold').text(isCentreHdr ? (c.centre_name || 'AUTHORIZED STUDY CENTRE').toUpperCase() : 'PURVANCHAL EDUCATION AND SKILL COUNCIL', 0, 32, { align: 'center' });
+  doc.fillColor('#047857').fontSize(13).font('Helvetica-Bold').text(isCentreHdr ? 'UNDER THE AEGIS OF PURVANCHAL EDUCATION AND SKILL COUNCIL' : `CENTRE: ${(c.centre_name || '').toUpperCase()} (${c.centre_code || ''})`, 0, 50, { align: 'center' });
   doc.fillColor('#000000').fontSize(9.5).font('Helvetica-Bold').text('RUN BY - REGISTERED PURVANCHAL SHIKSHA PARISHAD', 0, 68, { align: 'center' });
   doc.fontSize(7.5).font('Helvetica-Bold').text('REGISTERED UNDER INDIAN TRUST ACT  ||  NITI AAYOG (NGO DARPAN), GOVT. OF INDIA', 0, 81, { align: 'center' });
   doc.text('AN ISO 9001:2015 CERTIFIED COUNCIL  ||  MSME REGISTERED ORGANISATION', 0, 93, { align: 'center' });
@@ -82,6 +85,9 @@ router.get('/:id/pdf', requireAuth, h(async (req, res) => {
   doc.fillColor('#333').fontSize(13).font('Helvetica').text(`${termDesc} "${c.course_name}" AT OUR AUTHORIZED STUDY CENTRE`, 60, 260, { align: 'center', width: W - 120 });
   doc.fillColor('#047857').fontSize(15).font('Helvetica-Bold').text(c.centre_name, 60, 282, { align: 'center', width: W - 120 });
   doc.fillColor('#333').fontSize(11).font('Helvetica').text(`HE / SHE HAS BEEN AWARDED WITH THE CERTIFICATE / DIPLOMA OF SAID JOB ROLE`, 60, 308, { align: 'center', width: W - 120 });
+  if (c.year1_grade || c.year2_grade) {
+    doc.fillColor('#0a2a5e').fontSize(11).font('Helvetica-Bold').text(`1st Year Grade: ${c.year1_grade || 'N/A'}   |   2nd Year Grade: ${c.year2_grade || 'N/A'}   |   Overall Grade: ${c.grade || 'A'}`, 60, 326, { align: 'center', width: W - 120 });
+  }
 
   doc.fontSize(9.5).font('Helvetica').fillColor('#000000').text(`Certificate No: ${c.cert_no} | Pattern: ${isSem ? (c.term || 'Semester') : 'Annual'}`, 60, H - 125);
   doc.image(qr, W - 170, H - 165, { width: 90 });

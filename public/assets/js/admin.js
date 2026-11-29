@@ -1341,6 +1341,71 @@ const views = {
         toast('Website settings saved & updated live!');
       };
     }
+
+    // Custom Pages & Council Gallery Managers (appended below CMS form)
+    const extraWrap = document.createElement('div');
+    extraWrap.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:1100px; margin-top:24px;';
+    extraWrap.innerHTML = `
+      <div class="card" style="padding:18px;">
+        <h3 style="margin-bottom:8px;">📄 Custom Website Pages (Add Page)</h3>
+        <form id="adminNewPageForm" style="display:flex; flex-direction:column; gap:8px;">
+          <input name="title" required placeholder="Page Title (e.g. About Council)" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+          <input name="slug" placeholder="URL Slug (optional, e.g. about-council)" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+          <textarea name="content_html" rows="4" required placeholder="Page content (HTML or plain text)..." style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;"></textarea>
+          <button class="btn" type="submit">+ Add / Update Page</button>
+        </form>
+        <div id="adminPagesList" style="margin-top:12px; display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <h3 style="margin-bottom:8px;">🖼️ Council Photo Gallery</h3>
+        <form id="adminGalleryForm" style="display:flex; flex-direction:column; gap:8px;">
+          <input name="title" required placeholder="Photo Title / Event Name" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+          <input name="image_url" id="adminGalUrl" required placeholder="Image URL or upload below" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+          <input type="file" id="adminGalFile" accept="image/*" style="font-size:0.82rem;">
+          <button class="btn gold" type="submit">+ Add to Gallery</button>
+        </form>
+        <div id="adminGalleryList" style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+      </div>
+    `;
+    V.appendChild(extraWrap);
+
+    const loadAdminExtras = async () => {
+      const [pRes, gRes] = await Promise.all([api('/api/admin/pages'), api('/api/admin/gallery')]);
+      const pList = $('#adminPagesList');
+      if (pList) pList.innerHTML = (pRes.pages || []).map(pg => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;font-size:0.84rem;">
+          <a href="/page/${encodeURIComponent(pg.slug)}" target="_blank"><b>${esc(pg.title)}</b> (/page/${esc(pg.slug)})</a>
+          <button type="button" class="btn sm red" onclick="api('/api/admin/pages/${pg.id}',{method:'DELETE'}).then(()=>views.Website_CMS())">Delete</button>
+        </div>`).join('') || '<p class="muted">No custom pages yet.</p>';
+      const gList = $('#adminGalleryList');
+      if (gList) gList.innerHTML = (gRes.items || []).map(it => `
+        <div style="border:1px solid #e2e8f0;border-radius:6px;overflow:hidden;font-size:0.8rem;">
+          <img src="${esc(it.image_url)}" style="width:100%;height:80px;object-fit:cover;display:block;">
+          <div style="padding:6px;display:flex;justify-content:space-between;align-items:center;">
+            <span>${esc(it.title)}</span>
+            <button type="button" class="btn sm red" onclick="api('/api/admin/gallery/${it.id}',{method:'DELETE'}).then(()=>views.Website_CMS())">×</button>
+          </div>
+        </div>`).join('') || '<p class="muted">No gallery photos yet.</p>';
+    };
+    loadAdminExtras();
+
+    $('#adminGalFile').onchange = async (e) => {
+      if (e.target.files[0]) $('#adminGalUrl').value = await imgToBase64(e.target.files[0]);
+    };
+    $('#adminNewPageForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await api('/api/admin/pages', { method: 'POST', body: form(e.target) });
+      e.target.reset();
+      toast('Page saved & published!');
+      loadAdminExtras();
+    };
+    $('#adminGalleryForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await api('/api/admin/gallery', { method: 'POST', body: form(e.target) });
+      e.target.reset();
+      toast('Gallery photo added!');
+      loadAdminExtras();
+    };
   },
 
   async Reports() {
@@ -3978,6 +4043,9 @@ window.openAdminEditMarksheetModal = async function(marksheetId) {
               <label style="font-size:0.82rem; font-weight:700;">Examination Scheme (परीक्षा योजना / प्रकार) *</label>
               <select name="scheme" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
                 <option value="annual" ${mrk.scheme === 'annual' || (!mrk.scheme && mrk.evaluation_type !== 'semester') ? 'selected' : ''}>Annual Scheme (Singhal / वार्षिक)</option>
+                <option value="1_year" ${mrk.scheme === '1_year' ? 'selected' : ''}>1 Year (प्रथम वर्ष)</option>
+                <option value="2_year" ${mrk.scheme === '2_year' ? 'selected' : ''}>2 Year (द्वितीय वर्ष)</option>
+                <option value="combined_2year" ${mrk.scheme === 'combined_2year' ? 'selected' : ''}>1 Year &amp; 2 Year Combined</option>
                 <option value="single_semester" ${mrk.scheme === 'single_semester' || (!mrk.scheme && mrk.evaluation_type === 'semester') ? 'selected' : ''}>Single Semester (एकल सेमेस्टर)</option>
                 <option value="double_semester" ${mrk.scheme === 'double_semester' ? 'selected' : ''}>Double Semester (दोहरा सेमेस्टर)</option>
               </select>
@@ -4165,6 +4233,8 @@ window.openAdminEditMarksheetModal = async function(marksheetId) {
       header_hindi: fd.get('header_hindi'),
       header_subtitle: fd.get('header_subtitle'),
       scheme: fd.get('scheme'),
+      year1_grade: fd.get('year1_grade') || '',
+      year2_grade: fd.get('year2_grade') || '',
       centre_name: fd.get('centre_name'),
       centre_name_hi: fd.get('centre_name_hi'),
       council_address: fd.get('council_address'),
@@ -4260,9 +4330,20 @@ window.openAdminEditCertModal = async function(certId) {
               <label style="font-size:0.82rem; font-weight:700;">Examination Scheme (परीक्षा योजना / प्रकार) *</label>
               <select name="scheme" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
                 <option value="annual" ${cert.scheme === 'annual' || (!cert.scheme && cert.evaluation_type !== 'semester') ? 'selected' : ''}>Annual Scheme (Singhal / वार्षिक)</option>
+                <option value="1_year" ${cert.scheme === '1_year' ? 'selected' : ''}>1 Year (प्रथम वर्ष)</option>
+                <option value="2_year" ${cert.scheme === '2_year' ? 'selected' : ''}>2 Year (द्वितीय वर्ष)</option>
+                <option value="combined_2year" ${cert.scheme === 'combined_2year' ? 'selected' : ''}>1 Year &amp; 2 Year Combined (Single Cert + Both Grades)</option>
                 <option value="single_semester" ${cert.scheme === 'single_semester' || (!cert.scheme && cert.evaluation_type === 'semester') ? 'selected' : ''}>Single Semester (एकल सेमेस्टर)</option>
                 <option value="double_semester" ${cert.scheme === 'double_semester' ? 'selected' : ''}>Double Semester (दोहरा सेमेस्टर)</option>
               </select>
+            </div>
+            <div>
+              <label style="font-size:0.82rem; font-weight:700;">1st Year Grade (if 2-Year Course)</label>
+              <input name="year1_grade" value="${esc(cert.year1_grade || '')}" placeholder="e.g. A" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
+            </div>
+            <div>
+              <label style="font-size:0.82rem; font-weight:700;">2nd Year Grade (if 2-Year Course)</label>
+              <input name="year2_grade" value="${esc(cert.year2_grade || '')}" placeholder="e.g. A+" style="width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
             </div>
             <div>
               <label style="font-size:0.82rem; font-weight:700;">Main Header Title (मुख्य नाम) *</label>
@@ -4360,6 +4441,8 @@ window.openAdminEditCertModal = async function(certId) {
       header_hindi: fd.get('header_hindi'),
       header_subtitle: fd.get('header_subtitle'),
       scheme: fd.get('scheme'),
+      year1_grade: fd.get('year1_grade') || '',
+      year2_grade: fd.get('year2_grade') || '',
       centre_name: fd.get('centre_name'),
       centre_name_hi: fd.get('centre_name_hi'),
       council_address: fd.get('council_address'),

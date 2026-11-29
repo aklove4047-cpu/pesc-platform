@@ -1347,4 +1347,25 @@ router.post('/website-settings', (req, res) => {
   });
 });
 
+// 15. Centre Gallery Manager
+router.get('/gallery', (req, res) => {
+  const items = db.prepare("SELECT * FROM gallery_items WHERE scope='centre' AND centre_id=? ORDER BY id DESC LIMIT 100").all(cid(req));
+  res.json({ items });
+});
+
+router.post('/gallery', (req, res) => {
+  const title = str(req.body.title, 140) || 'Centre Photo';
+  const imageUrl = String(req.body.image_url || '').trim();
+  const category = str(req.body.category, 60) || 'Campus';
+  if (!imageUrl) throw new HttpError(400, 'image_url is required');
+  const id = db.prepare("INSERT INTO gallery_items(scope, centre_id, title, image_url, category, created_at) VALUES ('centre', ?, ?, ?, ?, ?)")
+    .run(cid(req), title, imageUrl, category, now()).lastInsertRowid;
+  res.status(201).json({ ok: true, id });
+});
+
+router.delete('/gallery/:id', (req, res) => {
+  db.prepare("DELETE FROM gallery_items WHERE id=? AND scope='centre' AND centre_id=?").run(+req.params.id, cid(req));
+  res.json({ ok: true });
+});
+
 module.exports = router;

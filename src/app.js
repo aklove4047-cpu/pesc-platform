@@ -496,6 +496,21 @@ app.get('/admin', page('admin.html'));
 app.get('/portal', page('centre.html'));
 app.get('/coordinator', page('coordinator.html'));
 app.get('/student', page('student.html'));
+app.get('/page/:slug', (req, res) => {
+  const row = db.prepare("SELECT * FROM custom_pages WHERE scope='council' AND slug=?").get(req.params.slug);
+  if (!row) return res.status(404).type('text').send('Page not found');
+  res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${row.title} — Purvanchal Education & Skill Council</title>
+<meta property="og:title" content="${row.title} — Purvanchal Education & Skill Council">
+<meta property="og:image" content="${cfg.PUBLIC_URL}/assets/img/logo_council.svg">
+<style>body{font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:0}
+header{background:#0275b1;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:12px}
+header img{width:40px;height:40px;background:#fff;border-radius:50%;padding:2px}
+main{max-width:900px;margin:28px auto;background:#fff;padding:28px;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,0.04)}
+a.back{color:#fff;margin-left:auto;text-decoration:none;font-weight:700}</style></head>
+<body><header><img src="/assets/img/logo_council.svg" alt="PESC"><b>Purvanchal Education &amp; Skill Council</b><a class="back" href="/">← Home</a></header>
+<main><h1>${row.title}</h1><div>${row.content_html}</div></main></body></html>`);
+});
 
 app.use((req, res) => res.status(404).type('text').send('Not found'));
 app.use((err, req, res, _next) => {

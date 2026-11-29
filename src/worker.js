@@ -1664,6 +1664,36 @@ export default {
 
     // 5. REST APIs
     // --- Public APIs ---
+    if (path === '/api/public/pages') {
+      const pages = Array.isArray(store.site_settings?.custom_pages) ? store.site_settings.custom_pages : [];
+      return jsonResponse({ pages });
+    }
+
+    if (path.startsWith('/page/')) {
+      const slug = decodeURIComponent(path.replace(/^\/page\//, '')).replace(/\/$/, '');
+      const pages = Array.isArray(store.site_settings?.custom_pages) ? store.site_settings.custom_pages : [];
+      const row = pages.find(p => p.slug === slug);
+      if (!row) return new Response('Page not found', { status: 404 });
+      return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${row.title} — Purvanchal Education & Skill Council</title>
+<meta property="og:title" content="${row.title} — Purvanchal Education & Skill Council">
+<meta property="og:image" content="https://pescouncil.in/assets/img/logo_council.svg">
+<style>body{font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;margin:0}header{background:#0275b1;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:12px}header img{width:40px;height:40px;background:#fff;border-radius:50%;padding:2px}main{max-width:900px;margin:28px auto;background:#fff;padding:28px;border-radius:12px;border:1px solid #e2e8f0}a.back{color:#fff;margin-left:auto;text-decoration:none;font-weight:700}</style></head>
+<body><header><img src="/assets/img/logo_council.svg" alt="PESC"><b>Purvanchal Education &amp; Skill Council</b><a class="back" href="/">← Home</a></header>
+<main><h1>${row.title}</h1><div>${row.content_html}</div></main></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    }
+
+    if (path === '/api/public/gallery') {
+      const cidParam = url.searchParams.get('centre_id');
+      if (cidParam) {
+        const tc = store.centres.find(x => String(x.id) === String(cidParam));
+        const items = Array.isArray(tc?.website_settings?.gallery_items) ? tc.website_settings.gallery_items : [];
+        return jsonResponse({ items });
+      }
+      const items = Array.isArray(store.site_settings?.gallery_items) ? store.site_settings.gallery_items : [];
+      return jsonResponse({ items });
+    }
+
     if (path === '/api/public/settings') {
       const auth = getAuthorities(null);
       const s = store.site_settings || {};
@@ -2550,6 +2580,55 @@ export default {
           }
         }
         return jsonResponse({ ok: true, settings: store.site_settings });
+      }
+
+      if (path === '/api/admin/pages') {
+        store.site_settings.custom_pages = Array.isArray(store.site_settings.custom_pages) ? store.site_settings.custom_pages : [];
+        if (request.method === 'POST') {
+          const body = await request.json().catch(() => ({}));
+          const title = String(body.title || '').trim();
+          const slug = String(body.slug || title).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+          const content_html = String(body.content_html || '');
+          if (!title || !slug) return jsonResponse({ error: 'Title and slug required' }, 400);
+          const existing = store.site_settings.custom_pages.find(p => p.slug === slug);
+          if (existing) {
+            existing.title = title;
+            existing.content_html = content_html;
+            existing.show_in_nav = body.show_in_nav === false ? 0 : 1;
+          } else {
+            store.site_settings.custom_pages.unshift({ id: Date.now(), slug, title, content_html, show_in_nav: body.show_in_nav === false ? 0 : 1 });
+          }
+          await persistToKV(env, 'site_settings', store.site_settings);
+          return jsonResponse({ ok: true, slug });
+        }
+        return jsonResponse({ pages: store.site_settings.custom_pages });
+      }
+
+      if (path.startsWith('/api/admin/pages/') && request.method === 'DELETE') {
+        const pid = path.split('/').pop();
+        store.site_settings.custom_pages = (store.site_settings.custom_pages || []).filter(p => String(p.id) !== String(pid));
+        await persistToKV(env, 'site_settings', store.site_settings);
+        return jsonResponse({ ok: true });
+      }
+
+      if (path === '/api/admin/gallery') {
+        store.site_settings.gallery_items = Array.isArray(store.site_settings.gallery_items) ? store.site_settings.gallery_items : [];
+        if (request.method === 'POST') {
+          const body = await request.json().catch(() => ({}));
+          if (!body.image_url) return jsonResponse({ error: 'image_url required' }, 400);
+          const item = { id: Date.now(), title: String(body.title || 'Council Photo'), image_url: String(body.image_url), category: String(body.category || 'Campus') };
+          store.site_settings.gallery_items.unshift(item);
+          await persistToKV(env, 'site_settings', store.site_settings);
+          return jsonResponse({ ok: true, id: item.id });
+        }
+        return jsonResponse({ items: store.site_settings.gallery_items });
+      }
+
+      if (path.startsWith('/api/admin/gallery/') && request.method === 'DELETE') {
+        const gid = path.split('/').pop();
+        store.site_settings.gallery_items = (store.site_settings.gallery_items || []).filter(g => String(g.id) !== String(gid));
+        await persistToKV(env, 'site_settings', store.site_settings);
+        return jsonResponse({ ok: true });
       }
 
       if (path === '/api/admin/centres') {
@@ -6104,6 +6183,28 @@ export default {
           website_settings: c.website_settings || {},
           centre: c
         });
+      }
+
+      if (path === '/api/centre/gallery') {
+        c.website_settings = c.website_settings || {};
+        c.website_settings.gallery_items = Array.isArray(c.website_settings.gallery_items) ? c.website_settings.gallery_items : [];
+        if (request.method === 'POST') {
+          const body = await request.json().catch(() => ({}));
+          if (!body.image_url) return jsonResponse({ error: 'image_url required' }, 400);
+          const item = { id: Date.now(), title: String(body.title || 'Centre Photo'), image_url: String(body.image_url), category: String(body.category || 'Campus') };
+          c.website_settings.gallery_items.unshift(item);
+          await persistToKV(env, 'centres', store.centres);
+          return jsonResponse({ ok: true, id: item.id });
+        }
+        return jsonResponse({ items: c.website_settings.gallery_items });
+      }
+
+      if (path.startsWith('/api/centre/gallery/') && request.method === 'DELETE') {
+        const gid = path.split('/').pop();
+        c.website_settings = c.website_settings || {};
+        c.website_settings.gallery_items = (c.website_settings.gallery_items || []).filter(g => String(g.id) !== String(gid));
+        await persistToKV(env, 'centres', store.centres);
+        return jsonResponse({ ok: true });
       }
 
       if (path === '/api/centre/mohar-signature') {

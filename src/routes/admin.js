@@ -1323,5 +1323,55 @@ router.post('/change-password', (req, res) => {
   res.json({ ok: true, message: 'Password changed successfully!' });
 });
 
+// Council Custom Website Pages Manager
+router.get('/pages', (_req, res) => {
+  const pages = db.prepare("SELECT * FROM custom_pages WHERE scope='council' ORDER BY id DESC").all();
+  res.json({ pages });
+});
+
+router.post('/pages', (req, res) => {
+  const title = str(req.body.title, 120);
+  const rawSlug = str(req.body.slug || title, 80).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+  const contentHtml = String(req.body.content_html || '').slice(0, 50000);
+  const showInNav = req.body.show_in_nav === false ? 0 : 1;
+  if (!title || !rawSlug) throw new HttpError(400, 'Title and slug are required');
+  const existing = db.prepare("SELECT id FROM custom_pages WHERE scope='council' AND slug=?").get(rawSlug);
+  if (existing) {
+    db.prepare('UPDATE custom_pages SET title=?, content_html=?, show_in_nav=? WHERE id=?').run(title, contentHtml, showInNav, existing.id);
+    return res.json({ ok: true, id: existing.id, slug: rawSlug });
+  }
+  const id = db.prepare("INSERT INTO custom_pages(scope, centre_id, slug, title, content_html, show_in_nav, created_at) VALUES ('council', NULL, ?, ?, ?, ?, ?)")
+    .run(rawSlug, title, contentHtml, showInNav, now()).lastInsertRowid;
+  audit(req, 'admin.page.create', 'custom_page', id, 'ok', rawSlug);
+  res.status(201).json({ ok: true, id, slug: rawSlug });
+});
+
+router.delete('/pages/:id', (req, res) => {
+  db.prepare("DELETE FROM custom_pages WHERE id=? AND scope='council'").run(+req.params.id);
+  res.json({ ok: true });
+});
+
+// Council Gallery Manager
+router.get('/gallery', (_req, res) => {
+  const items = db.prepare("SELECT * FROM gallery_items WHERE scope='council' ORDER BY id DESC LIMIT 100").all();
+  res.json({ items });
+});
+
+router.post('/gallery', (req, res) => {
+  const title = str(req.body.title, 140) || 'Council Event';
+  const imageUrl = String(req.body.image_url || '').trim();
+  const category = str(req.body.category, 60) || 'Campus';
+  if (!imageUrl) throw new HttpError(400, 'image_url is required');
+  const id = db.prepare("INSERT INTO gallery_items(scope, centre_id, title, image_url, category, created_at) VALUES ('council', NULL, ?, ?, ?, ?)")
+    .run(title, imageUrl, category, now()).lastInsertRowid;
+  audit(req, 'admin.gallery.add', 'gallery', id, 'ok', title);
+  res.status(201).json({ ok: true, id });
+});
+
+router.delete('/gallery/:id', (req, res) => {
+  db.prepare("DELETE FROM gallery_items WHERE id=? AND scope='council'").run(+req.params.id);
+  res.json({ ok: true });
+});
+
 module.exports = router;
 

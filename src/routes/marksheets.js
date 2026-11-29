@@ -202,15 +202,16 @@ router.get('/:id/pdf', requireAuth, h(async (req, res) => {
   doc.rect(15, 15, W - 30, H - 30).lineWidth(2).stroke('#0a2a5e');
   doc.rect(19, 19, W - 38, H - 38).lineWidth(0.8).stroke('#d4af37');
 
-  // Header Banner - Centre Name on Top
-  doc.rect(20, 20, W - 40, 92).fill('#064e3b');
+  // Header Banner - Council or Centre Name on Top
+  const isCentreMrk = m.header_type === 'centre';
+  doc.rect(20, 20, W - 40, 92).fill(isCentreMrk ? '#064e3b' : '#0a2a5e');
   doc.fillColor('#fcd34d').fontSize(8.5).font('Helvetica-Bold')
-    .text('★ AUTHORIZED VOCATIONAL & TECHNICAL STUDY CENTRE ★', 20, 25, { align: 'center', width: W - 40 });
+    .text(isCentreMrk ? '★ AUTHORIZED VOCATIONAL & TECHNICAL STUDY CENTRE ★' : '★ AUTONOMOUS NATIONAL COUNCIL FOR VOCATIONAL EDUCATION ★', 20, 25, { align: 'center', width: W - 40 });
   doc.fillColor('#ffffff').fontSize(16).font('Helvetica-Bold')
-    .text((m.centre_name || 'AUTHORIZED STUDY CENTRE').toUpperCase(), 20, 37, { align: 'center', width: W - 40 });
+    .text(isCentreMrk ? (m.centre_name || 'AUTHORIZED STUDY CENTRE').toUpperCase() : 'PURVANCHAL EDUCATION AND SKILL COUNCIL', 20, 37, { align: 'center', width: W - 40 });
   doc.fontSize(8.5).font('Helvetica-Bold')
     .fillColor('#a7f3d0')
-    .text(`ACCREDITED CENTRE CODE: ${m.centre_code || 'PESC00001'}  ||  ${m.centre_address || `${m.centre_district || 'Regional'}, ${m.centre_state || 'U.P.'}`}`, 20, 56, { align: 'center', width: W - 40 });
+    .text(`ACCREDITED CENTRE: ${(m.centre_name || '').toUpperCase()} (${m.centre_code || 'PESC00001'})  ||  ${m.centre_address || `${m.centre_district || 'Regional'}, ${m.centre_state || 'U.P.'}`}`, 20, 56, { align: 'center', width: W - 40 });
   doc.fontSize(8).font('Helvetica-Bold')
     .fillColor('#fef08a')
     .text('UNDER THE AEGIS OF PURVANCHAL EDUCATION AND SKILL COUNCIL (PESC)', 20, 70, { align: 'center', width: W - 40 });

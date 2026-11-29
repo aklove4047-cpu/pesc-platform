@@ -279,6 +279,27 @@ CREATE TABLE IF NOT EXISTS centre_assignments(
   due_date TEXT,
   instructions TEXT,
   created_at INTEGER NOT NULL);
+
+CREATE TABLE IF NOT EXISTS custom_pages(
+  id INTEGER PRIMARY KEY,
+  scope TEXT NOT NULL DEFAULT 'council',
+  centre_id INTEGER,
+  slug TEXT NOT NULL,
+  title TEXT NOT NULL,
+  content_html TEXT NOT NULL,
+  show_in_nav INTEGER NOT NULL DEFAULT 1,
+  created_at INTEGER NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_cp_scope_slug ON custom_pages(scope, COALESCE(centre_id, 0), slug);
+
+CREATE TABLE IF NOT EXISTS gallery_items(
+  id INTEGER PRIMARY KEY,
+  scope TEXT NOT NULL DEFAULT 'council',
+  centre_id INTEGER,
+  title TEXT NOT NULL,
+  image_url TEXT NOT NULL,
+  category TEXT DEFAULT 'Campus',
+  created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_gal_scope ON gallery_items(scope, centre_id);
 `);
 
 try { rawDb.exec("ALTER TABLE students ADD COLUMN initial_password TEXT DEFAULT 'Student@123';"); } catch (_) {}
@@ -308,6 +329,12 @@ try { rawDb.exec("ALTER TABLE marksheets ADD COLUMN evaluation_type TEXT DEFAULT
 try { rawDb.exec("ALTER TABLE marksheets ADD COLUMN term TEXT DEFAULT 'Annual';"); } catch (_) {}
 try { rawDb.exec("ALTER TABLE certificates ADD COLUMN evaluation_type TEXT DEFAULT 'yearly';"); } catch (_) {}
 try { rawDb.exec("ALTER TABLE certificates ADD COLUMN term TEXT DEFAULT 'Annual';"); } catch (_) {}
+try { rawDb.exec("ALTER TABLE certificates ADD COLUMN header_type TEXT DEFAULT 'council';"); } catch (_) {}
+try { rawDb.exec("ALTER TABLE certificates ADD COLUMN scheme TEXT DEFAULT 'annual';"); } catch (_) {}
+try { rawDb.exec("ALTER TABLE certificates ADD COLUMN year1_grade TEXT;"); } catch (_) {}
+try { rawDb.exec("ALTER TABLE certificates ADD COLUMN year2_grade TEXT;"); } catch (_) {}
+try { rawDb.exec("ALTER TABLE marksheets ADD COLUMN header_type TEXT DEFAULT 'council';"); } catch (_) {}
+try { rawDb.exec("ALTER TABLE marksheets ADD COLUMN scheme TEXT DEFAULT 'annual';"); } catch (_) {}
 try { rawDb.exec("ALTER TABLE courses ADD COLUMN subjects TEXT DEFAULT '[]';"); } catch (_) {}
 try { rawDb.exec("ALTER TABLE franchise_applications ADD COLUMN photo_url TEXT;"); } catch (_) {}
 try { rawDb.exec("ALTER TABLE franchise_applications ADD COLUMN coordinator_id INTEGER;"); } catch (_) {}
